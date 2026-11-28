@@ -20,7 +20,7 @@ import os
 proj_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(proj_root / "Cave Carver Testing"))
 
-import mazecarver as mz
+# import mazecarver as mz
 
 models_path = proj_root.parent / "mrs_uav_gazebo_simulator" / "models"
 
@@ -88,4 +88,33 @@ def random_spawn(matrix):
     return position
 
 if __name__ == "__main__":
-    generate_maze("cave1")
+    #generate_maze("cave1")
+    subprocess.Popen(["gz", "sim", "-r", "empty.sdf"])
+    time.sleep(5)
+    sdf_path = proj_root / "model-setup" / "cave1" / "model.sdf"
+
+    subprocess.run([
+        "gz", "service", "-s", "/world/empty/create",
+        "--reqtype", "gz.msgs.EntityFactory",
+        "--reptype", "gz.msgs.Boolean",
+        "--timeout", "5000",
+        "--req", f'sdf_filename: "{sdf_path}"'
+    ], check=True)
+
+    # drone_path = proj_root / "model-setup" / "x500.sdf"ss
+
+    # subprocess.run([
+    #     "gz", "service", "-s", "/world/empty/create",
+    #     "--reqtype", "gz.msgs.EntityFactory",
+    #     "--reptype", "gz.msgs.Boolean",
+    #     "--timeout", "5000",
+    #     "--req", f'sdf_filename: "{drone_path}", pose: {{position: {{x: 0, y:0, z: 3}}}}'
+    # ], check=True)
+    #     "gz", "service", "-s", "/world/empty/create",
+    #     "--reqtype", "gz.msgs.EntityFactory",
+    #     "--reptype", "gz.msgs.Boolean",
+    #     "--timeout", "5000",
+    #     "--req", f'sdf_filename: "{drone_path}", name: "x500",
+    #      pose: {{position: {{x: 0, y: 0, z:3}}}}'
+    # ], check=True)
+    
