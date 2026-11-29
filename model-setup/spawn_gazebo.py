@@ -31,17 +31,17 @@ os.environ["GZ_SIM_RESOURCE_PATH"] = (
 )
 
 def generate_maze(model_name):
-    mode = 1
-    shape = (100,100,100)
-    matrix = np.zeros(shape, dtype=bool)
-    carve_matrix = mz.Carve(matrix, mode)
+#     mode = 1
+#     shape = (100,100,100)
+#     matrix = np.zeros(shape, dtype=bool)
+#     carve_matrix = mz.Carve(matrix, mode)
   
-# Returns the carved matrix on success, None on error.
-    if carve_matrix is None:
-        raise RuntimeError("Maze generation failed")
+# # Returns the carved matrix on success, None on error.
+#     if carve_matrix is None:
+#         raise RuntimeError("Maze generation failed")
     
-    spawn_position = random_spawn(carve_matrix)
-    print("Drone spawn position:", spawn_position)
+#     spawn_position = random_spawn(carve_matrix)
+#     print("Drone spawn position:", spawn_position)
     
 #From root directory to model name, meshes, and handles making directory    
     model_dir = proj_root / "model-setup" / model_name
@@ -49,7 +49,7 @@ def generate_maze(model_name):
     config_dir = proj_root / "model-setup" / "my_stl_model" / "model.config"
     sdf_dir = proj_root / "model-setup" / "my_stl_model" / "model.sdf"
     os.makedirs(meshes_dir,exist_ok = True)
-    mz.CreateMesh(carve_matrix, str(meshes_dir / "model"))
+    mz.CreateMesh(carve_matrix[0], carve_matrix[1], str(meshes_dir / "model"))
 
     config = config_dir.read_text().replace("my_stl_model", model_name)
     config_output = model_dir / "model.config"
@@ -58,28 +58,28 @@ def generate_maze(model_name):
     sdf = sdf_dir.read_text().replace("my_stl_model", model_name)
     sdf_output = model_dir / "model.sdf"
     sdf_output.write_text(sdf)
-    #Taken from AI
-    subprocess.Popen(["gz", "sim", "-r", "empty.sdf"])
-    time.sleep(5)
-    for name, path, position in [
-        (model_name, sdf_output, (0, 0, 0)),
-        ("x500", proj_root.parent / "x500.sdf", spawn_position)
-    ]:
-        x, y, z = position
-        request = (
-            f'sdf_filename: "{path}", name: "{name}", '
-            f'pose: {{position: {{x: {x}, y: {y}, z: {z}}}}}'
-        )
+    # #Taken from AI
+    # subprocess.Popen(["gz", "sim", "-r", "empty.sdf"])
+    # time.sleep(5)
+    # for name, path, position in [
+    #     (model_name, sdf_output, (0, 0, 0)),
+    #     ("x500", proj_root.parent / "x500.sdf", spawn_position)
+    # ]:
+    #     x, y, z = position
+    #     request = (
+    #         f'sdf_filename: "{path}", name: "{name}", '
+    #         f'pose: {{position: {{x: {x}, y: {y}, z: {z}}}}}'
+    #     )
 
-        subprocess.run([
-            "gz", "service",
-            "-s", "/world/empty/create",
-            "--reqtype", "gz.msgs.EntityFactory",
-            "--reptype", "gz.msgs.Boolean",
-            "--timeout", "5000",
-            "--req", request
-        ], check=True)
-    (model_dir / "model.sdf").write_text(sdf)
+    #     subprocess.run([
+    #         "gz", "service",
+    #         "-s", "/world/empty/create",
+    #         "--reqtype", "gz.msgs.EntityFactory",
+    #         "--reptype", "gz.msgs.Boolean",
+    #         "--timeout", "5000",
+    #         "--req", request
+    #     ], check=True)
+    # (model_dir / "model.sdf").write_text(sdf)
 
 # to be implemented
 def random_spawn(matrix):

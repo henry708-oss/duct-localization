@@ -1,3 +1,5 @@
+import math
+
 class Graph:
     def __init__(self, dict):
         self.start = None
@@ -11,33 +13,28 @@ class Edge:
 class Node:
     def __init__(self, pos, posX=None, negX=None, posY=None, negY=None, posZ=None, negZ=None):
         self.pos = pos
-        self.posX = posX
-        self.negX = negX
-        self.posY = posY
-        self.negY = negY
-        self.posZ = posZ
-        self.negZ = negZ
+        self.nodes = [posX, negX, posY, negY, posZ, negZ]
 
     def update_edge(self, bearing, new_edge):
         match bearing:
             case 1:
-                self.posX = new_edge
-                new_edge.next.negX = Edge(self, new_edge.distance)
+                self.nodes[0] = new_edge
+                new_edge.next.nodes[1]= Edge(self, new_edge.distance)
             case 2:
-                self.negX = new_edge
-                new_edge.next.posX = Edge(self, new_edge.distance)
+                self.nodes[1] = new_edge
+                new_edge.next.nodes[0] = Edge(self, new_edge.distance)
             case 3:
-                self.posY = new_edge
-                new_edge.next.negY = Edge(self, new_edge.distance)
+                self.nodes[2] = new_edge
+                new_edge.next.nodes[3] = Edge(self, new_edge.distance)
             case 4:
-                self.negY = new_edge
-                new_edge.next.posY = Edge(self, new_edge.distance)
+                self.nodes[3] = new_edge
+                new_edge.next.nodes[2] = Edge(self, new_edge.distance)
             case 5:
-                self.pozZ = new_edge
-                new_edge.next.negZ = Edge(self, new_edge.distance)
+                self.nodes[4] = new_edge
+                new_edge.next.nodes[5] = Edge(self, new_edge.distance)
             case 6:
-                self.negZ = new_edge
-                new_edge.next.posZ = Edge(self, new_edge.distance)
+                self.nodes[5] = new_edge
+                new_edge.next.nodes[4] = Edge(self, new_edge.distance)
 
 def getPositionString(coord_list):
     return str(coord_list[0]) + str(coord_list[1]) + str(coord_list[2])
@@ -84,3 +81,40 @@ def checkAxis(matrix, graph, node, axis, mode):
                 neg_dist = abs(neg[axis - node.pos[axis]])
                 node.update_edge(axis * 2 + 2, Edge(neg_node, neg_dist))
             break
+
+def pathfind(graph, source):
+    distances = {}
+    for coord in graph.dict:
+        node = graph.dict[coord]
+        if node is source:
+            current = [node, 0, False, None]
+            distances[coord] = current
+        else:
+            
+            distances[coord] = [node, -1, False, None]
+    while current != None:
+        current[2] = True
+
+        for i in range(6):
+            neighbor = distances[getPositionString(current[0].nodes[i].next.pos)]
+            if neighbor != None and (not neighbor[2]):
+                distance = current[1] + current[0].nodes[i].distance
+                if neighbor[1] == -1 or neighbor[1] > distance:
+                    neighbor[1] = distance
+                    neighbor[3] = getPositionString(current[0].pos)
+
+        min_dist = math.inf()
+        for coord in distances:
+            next_node = distances[coord]
+            if next_node[1] < min_dist and (not next_node[2]):
+                min_dist = distances[coord][1]
+                current = next_node
+
+    return distances
+
+def get_path(graph, distances, start, end):
+    path = []
+    
+
+        
+

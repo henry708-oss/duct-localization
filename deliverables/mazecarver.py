@@ -185,7 +185,7 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
     if posX and posZ:
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
 
-    # 25: -x,+y,+z
+    # 25: -x,+y,+z mz.CreateMesh
     if negX and posY and posZ:
         matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]+1] = mode
     # 26: x,+y,+z
@@ -196,7 +196,7 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
         matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
 #----- CARVE -----
-#The main carver function called from main. 
+#The main carver function ca mz.CreateMeshlled from main. 
 #Uses, Bore, Walk, and GetNewBearing internally
 #Args:
 # matrix: A 3d Numpy Array of at least size 30x30x30
@@ -250,8 +250,8 @@ def Carve(matrix, mode:int):
 
     running = True
     canTurn = False
-    iters = math.floor(min(shape)**1.65)#based on visuals, this ration seems good.
-    #print(iters)
+    iters = math.floor(min(shape)**1.65)#based on visuals, this ratio seems good.
+
     while(running):
         #keeps track of old position to in order to leave the base code as untouched as possible
         #If a turn happens will take old position and leave a node there since that is the
@@ -268,6 +268,8 @@ def Carve(matrix, mode:int):
                 _Walk(cur_pos, canTurn, shape)
         
         _Bore(matrix, cur_pos, shape, mode)
+
+        #----- Graph logic -----
 
         #check if a turn happened ie old bearing != new bearing
         didTurn = False

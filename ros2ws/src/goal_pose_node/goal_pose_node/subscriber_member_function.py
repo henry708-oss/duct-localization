@@ -50,7 +50,9 @@ class GoalPoseNode(Node):
                 self.publisher_.publish()
                 self.get_logger().info('Publishing: "%s"' % msg.data)
             case "False":
+                raise NotImplementedError
             case _:
+                raise NotImplementedError
 
 
 def main(args=None):
