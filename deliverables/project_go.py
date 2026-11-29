@@ -12,19 +12,86 @@ import numpy as np
 import sys
 import shutil
 import pathlib
-import open3d
+import open3d as o3d
+import math
 
 
 #----- HELPER FUNCS -----
 
 def make_config(model_name: str):
-    pass
+    return f"""<?xml version="1.0"?>
+<model>
+    <name>{model_name}</name>
+    <version>1.0</version>
+    <sdf version="1.6">model.sdf</sdf>
+    <author>
+        <name>Your Name</name>
+        <email>your.email@domain.com</email>
+    </author>
+    <description>A template for a ROS 2 / Gazebo model referencing an STL file.</description>
+    </model>
+"""
 
 def make_sdf(model_name: str):
-    pass
+    #We might need to make the two scale fields match
+    return f"""<?xml version="1.0" ?>
+<sdf version="1.6">
+    <model name="{model_name}">
+        <!-- Set to true if it shouldn't move or react to gravity -->
+        <static>true</static> 
 
-def make_points(stle_file):
-    pass
+        <link name="base_link">
+            <!-- Offset position (x y z r p y) of the link relative to model origin -->
+            <pose>0 0 0 0 0 0</pose>
+
+
+
+            <!-- 1. Collision boundaries (Handles physical interactions) -->
+            <collision name="collision">
+                <geometry>
+                <mesh>
+                    <!-- Relative URI syntax based on Gazebo model folder structure -->
+                    <uri>model://{model_name}/meshes/{model_name}.stl</uri>
+                    <!-- STL files are often modeled in mm. Scale to meters (0.001) if necessary -->
+                    <scale>1.0 1.0 1.0</scale> 
+                </mesh>
+                </geometry>
+            </collision>
+
+            <!-- 2. Visual appearance (What you see in the simulator) -->
+            <visual name="visual">
+                <transparency>0.5</transparency>
+                <geometry>
+                <mesh>
+                    <uri>model://{model_name}/meshes/{model_name}.stl</uri>
+                    <scale>1.0 1.0 1.0</scale> 
+                </mesh>
+                </geometry>
+                <material>
+                    <ambient>0.2 0.4 0.8 1.0</ambient>
+                    <diffuse>0.2 0.4 0.8 0.5</diffuse>
+                    <specular>0.1 0.1 0.1 1.0</specular>
+                </material>
+            </visual>
+        </link>
+    </model>
+</sdf>
+"""
+
+def make_points(stl_file_path,model_name,model_size):
+    # Adapted from google AI summary, query "How to convert STL to PCD"
+    # 1. Load the STL file as a triangle mesh
+    mesh = o3d.io.read_triangle_mesh(stl_file_path)
+
+    # Optional: Compute normals if you want normal vectors saved in the PCD
+    mesh.compute_vertex_normals()
+    pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**2.6))
+
+    # 3. Save as a .pcd file (set write_ascii=True if you need human-readable text)
+    o3d.io.write_point_cloud(f"{model_name}.pcd", pcd, write_ascii=False)
+
+    # Optional: Visualize the result
+    o3d.visualization.draw_geometries([pcd])
 
 
 #----- MAIN -----
@@ -38,25 +105,53 @@ def make_points(stle_file):
             #sdf
         #pickle - graph data
         #points - .pcd for localization
+
+#Error check on CL Args        
 if (len(sys.argv)<3):
   print("Error: Bad Args")
   print("Usage: python3 project_go.py mapsize model_name")
   print ("EG: python3 project_go.py 80 myModel")
   sys.exit(1)
 
+#create directories
 model_name = sys.argv[2]
-curDir = str(pathlib.Path.cwd())
+curDir = str(pathlib.Path.cwd()) #get working Dir
+#make subfolders
 pathlib.Path(curDir + "/Project_Assets").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/{model_name}").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes").mkdir(parents=True, exist_ok=True)
 
-#npzeros
-#mode = 1
-#input arg int n string model_name
+#create maze
+mode = 1
+size = int(sys.argv[1])
+shape = (size,size,size)
+matrix = np.zeros(shape, dtype=bool)
+maze, graph = mz.Carve(matrix, mode)
 
+#create maze STL and Graph Pickle
+mz.CreateMesh(maze,graph,model_name)
+stl_file = curDir + (f"/{model_name}"+".stl")
+pkl_file = curDir + (f"/{model_name}"+".pkl")
+meshDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes"
+modelDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}"
+assetsDir = curDir + "/Project_Assets"
+shutil.move(stl_file,meshDir)
+shutil.move(pkl_file, assetsDir)
 
-#creates maze
-#creats stl from maze
 #creates config and sdf
+with open(f"{model_name}.config","w") as file:
+    file.write(make_config(model_name))
+conf_file = curDir + (f"/{model_name}"+".config")
+shutil.move(conf_file, modelDir)
+
+with open(f"{model_name}.sdf", "w") as file:
+    file.write(make_sdf(model_name))
+sdf_file = curDir + (f"/{model_name}"+".sdf")
+shutil.move(sdf_file, modelDir)
+
 # create pcd
+stl_file = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes" + (f"/{model_name}"+".stl")
+make_points(stl_file, model_name,size)
+pcd_fil = curDir + (f"/{model_name}"+".pcd")
+shutil.move(pcd_fil,assetsDir)
