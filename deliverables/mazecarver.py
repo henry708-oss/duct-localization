@@ -288,9 +288,9 @@ def Carve(matrix, mode:int):
 
                 # i realized we also need to check every axis of the new node for previously carved
                 # paths it may intersect, check axis will do this and update edges accordingly
-                # g.checkAxis(matrix, maze_graph, new, 0, mode)
-                # g.checkAxis(matrix, maze_graph, new, 1, mode)
-                # g.checkAxis(matrix, maze_graph, new, 2, mode)
+                g.checkAxis(matrix, maze_graph.dict, new, 0, mode)
+                g.checkAxis(matrix, maze_graph.dict, new, 1, mode)
+                g.checkAxis(matrix, maze_graph.dict, new, 2, mode)
 
             #distance needs the shared axis to calculate distance
             #which is the bearing of old_pos as that is the axis coming from the most recent met/placed node
