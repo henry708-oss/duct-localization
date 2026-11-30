@@ -48,39 +48,39 @@ def getDistance(bearing, initial, end):
         case 5 | 6:
             return abs(initial[2] - end[2])
 
-# def checkAxis(matrix, graph, node, axis, mode):
-#     pos_node = None
-#     neg_node = None
-#     contPos, contNeg = True, True
-#     pos = node.pos.copy()
-#     neg = node.pos.copy()
-#     while True:
-#         if contPos:
-#             pos[axis] += 1
-#             if matrix[pos[0]][pos[1]][pos[2]] != mode:
-#                 contPos = False
-#             else:
-#                 positionString = getPositionString(pos)
-#                 if positionString in graph:
-#                     pos_node = graph[positionString]
-#                     contPos = False
-#         if contNeg:
-#             neg[axis] -= 1
-#             if matrix[neg[0]][neg[1]][neg[2]] != mode:
-#                 contNeg = False
-#             else:
-#                 positionString = getPositionString(neg)
-#                 if positionString in graph:
-#                     neg_node = graph[positionString]
-#                     contNeg = False
-#         if not (contPos or contNeg):
-#             if pos_node != None:
-#                 pos_dist = abs(pos[axis] - node.pos[axis])
-#                 node.update_edge(axis * 2 + 1, Edge(pos_node, pos_dist))
-#             if neg_node != None:
-#                 neg_dist = abs(neg[axis - node.pos[axis]])
-#                 node.update_edge(axis * 2 + 2, Edge(neg_node, neg_dist))
-#             break
+def checkAxis(matrix, graph, node, axis, mode):
+     pos_node = None
+     neg_node = None
+     contPos, contNeg = True, True
+     pos = node.pos.copy()
+     neg = node.pos.copy()
+     while True:
+         if contPos:
+             pos[axis] += 1
+             if matrix[pos[0]][pos[1]][pos[2]] != mode:
+                 contPos = False
+             else:
+                 positionString = getPositionString(pos)
+                 if positionString in graph:
+                     pos_node = graph[positionString]
+                     contPos = False
+         if contNeg:
+             neg[axis] -= 1
+             if matrix[neg[0]][neg[1]][neg[2]] != mode:
+                 contNeg = False
+             else:
+                 positionString = getPositionString(neg)
+                 if positionString in graph:
+                     neg_node = graph[positionString]
+                     contNeg = False
+         if not (contPos or contNeg):
+             if pos_node != None:
+                 pos_dist = abs(pos[axis] - node.pos[axis])
+                 node.update_edge(axis * 2 + 1, Edge(pos_node, pos_dist))
+             if neg_node != None:
+                 neg_dist = abs(neg[axis - node.pos[axis]])
+                 node.update_edge(axis * 2 + 2, Edge(neg_node, neg_dist))
+             break
 
 def pathfind(graph, source):
     distances = {}
