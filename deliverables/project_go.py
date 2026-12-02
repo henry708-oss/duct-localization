@@ -53,7 +53,7 @@ def make_sdf(model_name: str):
                     <!-- Relative URI syntax based on Gazebo model folder structure -->
                     <uri>model://{model_name}/meshes/{model_name}.stl</uri>
                     <!-- STL files are often modeled in mm. Scale to meters (0.001) if necessary -->
-                    <scale>1.0 1.0 1.0</scale> 
+                    <scale>0.5 0.5 0.5</scale> 
                 </mesh>
                 </geometry>
             </collision>
@@ -64,7 +64,7 @@ def make_sdf(model_name: str):
                 <geometry>
                 <mesh>
                     <uri>model://{model_name}/meshes/{model_name}.stl</uri>
-                    <scale>1.0 1.0 1.0</scale> 
+                    <scale>0.5 0.5 0.5</scale> 
                 </mesh>
                 </geometry>
                 <material>
@@ -228,14 +228,14 @@ shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
 
 #creates config and sdf
-with open(f"{model_name}.config","w") as file:
+with open("model.config","w") as file:
     file.write(make_config(model_name))
-conf_file = curDir + (f"/{model_name}"+".config")
+conf_file = curDir + ("/model.config")
 shutil.move(conf_file, modelDir)
 
-with open(f"{model_name}.sdf", "w") as file:
+with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
-sdf_file = curDir + (f"/{model_name}"+".sdf")
+sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
 
 with open(f"{model_name}_world.sdf", "w") as file:
