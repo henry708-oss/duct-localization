@@ -78,7 +78,7 @@ def checkAxis(matrix, graph, node, axis, mode):
                  pos_dist = abs(pos[axis] - node.pos[axis])
                  node.update_edge(axis * 2 + 1, Edge(pos_node, pos_dist))
              if neg_node != None:
-                 neg_dist = abs(neg[axis - node.pos[axis]])
+                 neg_dist = abs(neg[axis] - node.pos[axis])
                  node.update_edge(axis * 2 + 2, Edge(neg_node, neg_dist))
              break
 
