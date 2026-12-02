@@ -75,11 +75,98 @@ def make_sdf(model_name: str):
             </visual>
         </link>
     </model>
+</sdf>launch mrs_uav_gazebo_simulator simulation.launch.py
+"""
+
+def make_world(model_name:str, drone_path:str, drone_pose:str):
+    return f"""<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="my_custom_world">
+
+    <!-- Core Gazebo Sim System Plugins -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <!-- Lighting -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Ground Plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Example Custom Obstacle (Static Box) -->
+    <model name="obstacle_box">
+      <static>true</static>
+      <pose>2.0 0.0 0.5 0 0 0</pose> <!-- x y z roll pitch yaw -->
+      <link name="box_link">
+        <collision name="box_collision">
+          <geometry>
+            <box><size>1.0 1.0 1.0</size></box>
+          </geometry>
+        </collision>
+        <visual name="box_visual">
+          <geometry>
+            <box><size>1.0 1.0 1.0</size></box>
+          </geometry>
+          <material>
+            <ambient>0.8 0.2 0.2 1</ambient>
+            <diffuse>0.8 0.2 0.2 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+        <uri>model://{model_name}</uri>
+        <name>{model_name}</name>
+        <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://{drone_path}</uri>
+      <pose>{drone_pose}</pose>
+    </include>
+
+  </world>
 </sdf>
 """
 
 def make_points(stl_file_path,model_name,model_size):
-    # Adapted from google AI summary, query "How to convert STL to PCD"
+    # Adapted from google AI summary, query "How to convert .STL to .PCD"
     # 1. Load the STL file as a triangle mesh
     mesh = o3d.io.read_triangle_mesh(stl_file_path)
 
@@ -136,6 +223,7 @@ pkl_file = curDir + (f"/{model_name}"+".pkl")
 meshDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes"
 modelDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}"
 assetsDir = curDir + "/Project_Assets"
+drone_path = "x3"
 shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
 
@@ -149,6 +237,16 @@ with open(f"{model_name}.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/{model_name}"+".sdf")
 shutil.move(sdf_file, modelDir)
+
+with open(f"{model_name}_world.sdf", "w") as file:
+    file.write(make_world(model_name, drone_path, "100 100 100 0 0 0"))
+world_file = curDir + (f"/{model_name}_world.sdf")
+shutil.move(world_file, modelDir)
+
+# with open(f"{model_name}_world.config","w") as file:
+#     file.write(make_config(model_name))
+# conf_file = curDir + (f"/{model_name}_world"+".config")
+# shutil.move(conf_file, modelDir)
 
 # create pcd
 stl_file = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes" + (f"/{model_name}"+".stl")
