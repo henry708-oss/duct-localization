@@ -38,7 +38,7 @@ class GoalPoseNode(Node):
         
         self.distances = g.pathfind(self.graph, self.graph.start)
 
-        self.path = []
+        self.path = g.get_path(self.graph, self.distances, )
 
     def listener_callback(self, msg):
         data = msg.data.split(",")
