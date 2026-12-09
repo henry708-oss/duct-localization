@@ -38,13 +38,15 @@ class GoalPoseNode(Node):
         
         self.distances = g.pathfind(self.graph, self.graph.start)
 
-        self.path = []
+        self.path = None
 
     def listener_callback(self, msg):
         data = msg.data.split(",")
         match data[0]:
             case "True":
-                goal_pose = self.path.pop()
+                if self.path == None:
+                    self.path = g.get_path(self.graph, self.distances, self.graph.dict[data[1] + data[2] + data[3]], self.graph.start)
+                goal_pose = (self.path.pop()).pos
                 msg = String()
                 msg.data = f"{goal_pose[0]},{goal_pose[1]},{goal_pose[2]}"
                 self.publisher_.publish()

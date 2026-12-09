@@ -90,7 +90,7 @@ def pathfind(graph, source):
             current = [node, 0, False, None]
             distances[coord] = current
         else:
-            
+            # node, distance, visited?, predecessor
             distances[coord] = [node, -1, False, None]
     while current != None:
         current[2] = True
@@ -114,6 +114,14 @@ def pathfind(graph, source):
 
 def get_path(graph, distances, start, end):
     path = []
+    cur_node = end
+    while node != None:
+        path.insert(0, cur_node)
+        cur_node = graph.dict[(distances[getPositionString(cur_node.pos())])[3]]
+        if cur_node is start:
+            path.insert(0, start)
+            break
+    return path
     
 
         
