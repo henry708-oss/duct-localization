@@ -72,7 +72,7 @@
       </sensor>
     </link>
     <joint name="lidar_joint" type="fixed">
-      <parent>base_link</parent>
+      <parent>X3/base_link</parent>
       <child>lidar_link</child>
     </joint>
     <link name='X3/rotor_0'>
