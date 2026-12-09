@@ -178,6 +178,10 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
     </rotorConfiguration>
   </plugin>
 
+  <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+    <render_engine>ogre2</render_engine>
+  </plugin>
+
   <plugin
     filename="gz-sim-multicopter-motor-model-system"
     name="gz::sim::systems::MulticopterMotorModel">

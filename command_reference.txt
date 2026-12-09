@@ -10,6 +10,9 @@ ros2 run ros_gz_bridge parameter_bridge \
 
 ros2 topic pub --once /X3/enable std_msgs/msg/Bool "{data: true}"
 
+--ADJUST LIDAR POSE--
+
+ros2 run tf2_ros static_transform_publisher 0 0 0.08 0 0 0 base_link X3/lidar_link
 
 --TELEOP--
 
