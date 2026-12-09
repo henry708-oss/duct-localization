@@ -7,6 +7,7 @@
 
 #----- DEPENDENCIES -----
 
+import random
 import mazecarver as mz
 import numpy as np
 import sys
@@ -53,7 +54,7 @@ def make_sdf(model_name: str):
                     <!-- Relative URI syntax based on Gazebo model folder structure -->
                     <uri>model://{model_name}/meshes/{model_name}.stl</uri>
                     <!-- STL files are often modeled in mm. Scale to meters (0.001) if necessary -->
-                    <scale>0.5 0.5 0.5</scale> 
+                    <scale>1.0 1.0 1.0</scale> 
                 </mesh>
                 </geometry>
             </collision>
@@ -64,7 +65,7 @@ def make_sdf(model_name: str):
                 <geometry>
                 <mesh>
                     <uri>model://{model_name}/meshes/{model_name}.stl</uri>
-                    <scale>0.5 0.5 0.5</scale> 
+                    <scale>1.0 1.0 1.0</scale> 
                 </mesh>
                 </geometry>
                 <material>
@@ -75,7 +76,7 @@ def make_sdf(model_name: str):
             </visual>
         </link>
     </model>
-</sdf>launch mrs_uav_gazebo_simulator simulation.launch.py
+</sdf>
 """
 
 def make_world(model_name:str, drone_path:str, drone_pose:str):
@@ -128,28 +129,6 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
       </link>
     </model>
 
-    <!-- Example Custom Obstacle (Static Box) -->
-    <model name="obstacle_box">
-      <static>true</static>
-      <pose>2.0 0.0 0.5 0 0 0</pose> <!-- x y z roll pitch yaw -->
-      <link name="box_link">
-        <collision name="box_collision">
-          <geometry>
-            <box><size>1.0 1.0 1.0</size></box>
-          </geometry>
-        </collision>
-        <visual name="box_visual">
-          <geometry>
-            <box><size>1.0 1.0 1.0</size></box>
-          </geometry>
-          <material>
-            <ambient>0.8 0.2 0.2 1</ambient>
-            <diffuse>0.8 0.2 0.2 1</diffuse>
-          </material>
-        </visual>
-      </link>
-    </model>
-
     <include>
         <uri>model://{model_name}</uri>
         <name>{model_name}</name>
@@ -159,6 +138,129 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
     <include>
       <uri>model://{drone_path}</uri>
       <pose>{drone_pose}</pose>
+      <plugin
+    filename="gz-sim-multicopter-control-system"
+    name="gz::sim::systems::MulticopterVelocityControl">
+    <robotNamespace>X3</robotNamespace>
+    <commandSubTopic>cmd_vel</commandSubTopic>
+    <enableSubTopic>enable</enableSubTopic>
+    <comLinkName>X3/base_link</comLinkName>
+    <velocityGain>2.7 2.7 2.7</velocityGain>
+    <attitudeGain>2 3 0.15</attitudeGain>
+    <angularRateGain>0.4 0.52 0.18</angularRateGain>
+    <maximumLinearAcceleration>2 2 2</maximumLinearAcceleration>
+
+    <rotorConfiguration>
+      <rotor>
+        <jointName>X3/rotor_0_joint</jointName>
+        <forceConstant>8.54858e-06</forceConstant>
+        <momentConstant>0.016</momentConstant>
+        <direction>1</direction>
+      </rotor>
+      <rotor>
+        <jointName>X3/rotor_1_joint</jointName>
+        <forceConstant>8.54858e-06</forceConstant>
+        <momentConstant>0.016</momentConstant>
+        <direction>1</direction>
+      </rotor>
+      <rotor>
+        <jointName>X3/rotor_2_joint</jointName>
+        <forceConstant>8.54858e-06</forceConstant>
+        <momentConstant>0.016</momentConstant>
+        <direction>-1</direction>
+      </rotor>
+      <rotor>
+        <jointName>X3/rotor_3_joint</jointName>
+        <forceConstant>8.54858e-06</forceConstant>
+        <momentConstant>0.016</momentConstant>
+        <direction>-1</direction>
+      </rotor>
+    </rotorConfiguration>
+  </plugin>
+
+  <plugin
+    filename="gz-sim-multicopter-motor-model-system"
+    name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>X3</robotNamespace>
+    <jointName>X3/rotor_0_joint</jointName>
+    <linkName>X3/rotor_0</linkName>
+    <turningDirection>ccw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>800.0</maxRotVelocity>
+    <motorConstant>8.54858e-06</motorConstant>
+    <momentConstant>0.016</momentConstant>
+    <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+    <motorNumber>0</motorNumber>
+    <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <motorSpeedPubTopic>motor_speed/0</motorSpeedPubTopic>
+    <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+
+  <plugin
+    filename="gz-sim-multicopter-motor-model-system"
+    name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>X3</robotNamespace>
+    <jointName>X3/rotor_1_joint</jointName>
+    <linkName>X3/rotor_1</linkName>
+    <turningDirection>ccw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>800.0</maxRotVelocity>
+    <motorConstant>8.54858e-06</motorConstant>
+    <momentConstant>0.016</momentConstant>
+    <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+    <motorNumber>1</motorNumber>
+    <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <motorSpeedPubTopic>motor_speed/1</motorSpeedPubTopic>
+    <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+
+  <plugin
+    filename="gz-sim-multicopter-motor-model-system"
+    name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>X3</robotNamespace>
+    <jointName>X3/rotor_2_joint</jointName>
+    <linkName>X3/rotor_2</linkName>
+    <turningDirection>cw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>800.0</maxRotVelocity>
+    <motorConstant>8.54858e-06</motorConstant>
+    <momentConstant>0.016</momentConstant>
+    <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+    <motorNumber>2</motorNumber>
+    <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <motorSpeedPubTopic>motor_speed/2</motorSpeedPubTopic>
+    <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+
+  <plugin
+    filename="gz-sim-multicopter-motor-model-system"
+    name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>X3</robotNamespace>
+    <jointName>X3/rotor_3_joint</jointName>
+    <linkName>X3/rotor_3</linkName>
+    <turningDirection>cw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>800.0</maxRotVelocity>
+    <motorConstant>8.54858e-06</motorConstant>
+    <momentConstant>0.016</momentConstant>
+    <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+    <motorNumber>3</motorNumber>
+    <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <motorSpeedPubTopic>motor_speed/3</motorSpeedPubTopic>
+    <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
     </include>
 
   </world>
@@ -238,8 +340,16 @@ with open("model.sdf", "w") as file:
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
 
+randomkey = random.choice(list(graph.dict.keys()))
+
+pos = graph.dict[randomkey].pos
+xpos = str(pos[0])
+ypos =str(pos[1])
+zpos = str(pos[2])
+
+
 with open(f"{model_name}_world.sdf", "w") as file:
-    file.write(make_world(model_name, drone_path, "100 100 100 0 0 0"))
+    file.write(make_world(model_name, drone_path, xpos + " " + ypos + " " + zpos + " " + "0 0 0"))
 world_file = curDir + (f"/{model_name}_world.sdf")
 shutil.move(world_file, modelDir)
 
