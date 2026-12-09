@@ -1,0 +1,16 @@
+--BRIDGE--
+
+ros2 run ros_gz_bridge parameter_bridge \
+  /X3/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist \
+  /X3/enable@std_msgs/msg/Bool]gz.msgs.Boolean \
+  /X3/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked \
+  /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock
+
+--ENABLE--
+
+ros2 topic pub --once /X3/enable std_msgs/msg/Bool "{data: true}"
+
+
+--TELEOP--
+
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/X3/cmd_vel
