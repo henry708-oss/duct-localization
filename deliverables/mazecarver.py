@@ -85,7 +85,7 @@ def _Walk(position: list, canTurn: bool, shape:tuple):
 
     
 #----- BORE -----
-def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
+def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: int):
     matrix[current_pos[0],current_pos[1],current_pos[2]] = mode #sets self cube to hollow
 
     #sets flags for bounds checks
@@ -120,13 +120,13 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
     if posX and negY and negZ:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
     # 4:-x,y,-z
-    if negX and negZ:
+    if negX and negZ and (dirty != 1):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
     # 5: x,y,-z ## bottom middle
-    if negZ:
+    if negZ and (dirty != 2):
         matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
     # 6: +x,y,-z
-    if posX and negZ:
+    if posX and negZ and (dirty != 3):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
     # 7: -x,+y,-z
     if negX and posY and negZ:
@@ -149,11 +149,11 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
     if posX and negY:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
     # 13: -x,y,z
-    if negX:
+    if negX and (dirty != 4):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
     # 14: x,y,z --- SELF, SKIP
     # 15: +x,y,z
-    if posX:
+    if posX and (dirty != 5):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
     # 16: -x,+y,z
     if negX and posY:
@@ -176,13 +176,13 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int):
     if posX and negY and posZ:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
     # 22: -x,y,+z
-    if negX and posZ:
+    if negX and posZ and (dirty != 6):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
     # 23: x,y,+z
-    if posZ:
+    if posZ and (dirty != 7):
         matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
     # 24: +x,y,+z
-    if posX and posZ:
+    if posX and posZ and (dirty != 8):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
 
     # 25: -x,+y,+z mz.CreateMesh
@@ -222,7 +222,7 @@ def Carve(matrix, mode:int):
     #print(cur_pos)
 
     for i in range(5):
-        _Bore(matrix,set_pos, shape, mode)
+        _Bore(matrix,set_pos, shape, mode, 0)
         set_pos[1]-=1
 
     position_string = g.getPositionString(set_pos)
@@ -251,13 +251,21 @@ def Carve(matrix, mode:int):
     running = True
     canTurn = False
     iters = math.floor(min(shape)**1.65)#based on visuals, this ratio seems good.
-
+    
     while(running):
         #keeps track of old position to in order to leave the base code as untouched as possible
         #If a turn happens will take old position and leave a node there since that is the
         #actual intersection point
         old_pos = cur_pos.copy()
 
+        dirtyBore = 0
+        dirtBias = random.randint(0,9)# 5% chance to leave a block un cut
+        match dirtBias:
+            case 19:
+                dirtyBore = random.randint(1,8)
+            case _:
+                pass
+                
         turnBias = random.randint(0,4) #about a %20 chance to fork path on each iteration
         match turnBias:                #creates a bias toward straight channels
             case 4:
@@ -267,7 +275,7 @@ def Carve(matrix, mode:int):
             case _:
                 _Walk(cur_pos, canTurn, shape)
         
-        _Bore(matrix, cur_pos, shape, mode)
+        _Bore(matrix, cur_pos, shape, mode, dirtyBore)
 
         #----- Graph logic -----
 
