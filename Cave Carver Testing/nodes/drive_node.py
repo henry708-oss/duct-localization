@@ -10,7 +10,6 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
-from mrs_msgs.msg import VelocityReferenceStamped # we need this for the drone
 
 
 class Drive_Node(Node):

@@ -269,19 +269,54 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
 
 def make_points(stl_file_path,model_name,model_size):
     # Adapted from google AI summary, query "How to convert .STL to .PCD"
-    # 1. Load the STL file as a triangle mesh
+    # Load the STL file as a triangle mesh
     mesh = o3d.io.read_triangle_mesh(stl_file_path)
-
-    # Optional: Compute normals if you want normal vectors saved in the PCD
     mesh.compute_vertex_normals()
     pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**2.6))
 
-    # 3. Save as a .pcd file (set write_ascii=True if you need human-readable text)
+    # Save as a .pcd file (set write_ascii=True if you need human-readable text)
     o3d.io.write_point_cloud(f"{model_name}.pcd", pcd, write_ascii=False)
 
     # Optional: Visualize the result
     o3d.visualization.draw_geometries([pcd])
 
+def make_launch(model_name:str, package_name: str):
+    return f"""
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import AppendEnvironmentVariable, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+
+
+def generate_launch_description():
+    pkg_name = '{package_name}'
+    pkg_share = get_package_share_directory(pkg_name)
+    ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
+
+    world_path = os.path.join(pkg_share, 'worlds', '{model_name}_world.sdf')
+    models_path = os.path.join(pkg_share, 'models')
+
+    # Add your package's models directory so Gazebo finds model:// URIs
+    set_gz_resource_path = AppendEnvironmentVariable(
+        name='GZ_SIM_RESOURCE_PATH',
+        value=models_path
+    )
+
+    # Launch Gazebo Harmonic with your custom world (-r runs the simulation immediately)
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(ros_gz_sim_share, 'launch', 'gz_sim.launch.py')
+        ),
+        launch_arguments={{'gz_args': f'-r {{world_path}}'}}.items(),
+    )
+
+    return LaunchDescription([
+        set_gz_resource_path,
+        gazebo,
+    ])
+
+"""
 
 #----- MAIN -----
 
@@ -296,20 +331,25 @@ def make_points(stl_file_path,model_name,model_size):
         #points - .pcd for localization
 
 #Error check on CL Args        
-if (len(sys.argv)<3):
+if (len(sys.argv)<4):
   print("Error: Bad Args")
-  print("Usage: python3 project_go.py mapsize model_name")
-  print ("EG: python3 project_go.py 80 myModel")
+  print("Usage: python3 project_go.py mapsize model_name package_name")
+  print ("EG: python3 project_go.py 80 myModel mypackage")
   sys.exit(1)
 
 #create directories
 model_name = sys.argv[2]
+package_name = sys.argv[3]
 curDir = str(pathlib.Path.cwd()) #get working Dir
 #make subfolders
 pathlib.Path(curDir + "/Project_Assets").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources").mkdir(parents=True, exist_ok=True)
-pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/{model_name}").mkdir(parents=True, exist_ok=True)
-pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes").mkdir(parents=True, exist_ok=True)
+pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/models").mkdir(parents=True, exist_ok=True)
+pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}").mkdir(parents=True, exist_ok=True)
+pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes").mkdir(parents=True, exist_ok=True)
+pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/worlds").mkdir(parents=True, exist_ok=True)
+pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/launch").mkdir(parents=True, exist_ok=True)
+
 
 #create maze
 mode = 1
@@ -322,10 +362,13 @@ maze, graph = mz.Carve(matrix, mode)
 mz.CreateMesh(maze,graph,model_name)
 stl_file = curDir + (f"/{model_name}"+".stl")
 pkl_file = curDir + (f"/{model_name}"+".pkl")
-meshDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes"
-modelDir = curDir + f"/Project_Assets/Gazebo_resources/{model_name}"
+meshDir = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes"
+modelDir = curDir + f"/Project_Assets/Gazebo_resources//models/{model_name}"
+simModDir = curDir + "/Project_Assets/Gazebo_resources/models"
 assetsDir = curDir + "/Project_Assets"
-drone_path = "x3"
+worldDir = curDir + "/Project_Assets/Gazebo_resources/worlds"
+drone_path = curDir + "/x3"
+launchDir = curDir + "/Project_Assets/Gazebo_resources/launch"
 shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
 
@@ -339,6 +382,7 @@ with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
+shutil.copytree(drone_path,simModDir+"/x3")
 
 randomkey = random.choice(list(graph.dict.keys()))
 
@@ -351,7 +395,7 @@ zpos = str(pos[2])
 with open(f"{model_name}_world.sdf", "w") as file:
     file.write(make_world(model_name, drone_path, xpos + " " + ypos + " " + zpos + " " + "0 0 0"))
 world_file = curDir + (f"/{model_name}_world.sdf")
-shutil.move(world_file, modelDir)
+shutil.move(world_file, worldDir)
 
 # with open(f"{model_name}_world.config","w") as file:
 #     file.write(make_config(model_name))
@@ -359,7 +403,13 @@ shutil.move(world_file, modelDir)
 # shutil.move(conf_file, modelDir)
 
 # create pcd
-stl_file = curDir + f"/Project_Assets/Gazebo_resources/{model_name}/meshes" + (f"/{model_name}"+".stl")
+stl_file = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes" + (f"/{model_name}"+".stl")
 make_points(stl_file, model_name,size)
 pcd_fil = curDir + (f"/{model_name}"+".pcd")
 shutil.move(pcd_fil,assetsDir)
+
+#create launch
+with open("sim.launch.py", "w") as file:
+    file.write(make_launch(model_name, package_name))
+launch_file = curDir + "/sim.launch.py"
+shutil.move(launch_file, launchDir)
