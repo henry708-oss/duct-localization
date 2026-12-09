@@ -1,3 +1,8 @@
+export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:/home/henry708/duct-localization/deliverables/Project_Assets/Gazebo_resources/models
+
+source ~/lidarloc_ws/install/setup.bash
+ros2 run lidar_localization_ros2 quickstart.py --map /home/henry708/duct-localization/deliverables/Project_Assets/k-map1.pcd
+
 --BRIDGE--
 
 ros2 run ros_gz_bridge parameter_bridge \
