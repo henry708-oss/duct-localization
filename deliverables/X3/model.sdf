@@ -29,7 +29,7 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://X3/meshes/X3.dae</uri>
+            <uri>model://X3/meshes/x3.dae</uri>
           </mesh>
         </geometry>
       </visual>
@@ -90,15 +90,9 @@
         <visualize>true</visualize>
       </sensor>
     </link>
-<<<<<<< HEAD:deliverables/X3/model.sdf
     <joint name="X3/lidar_joint" type="fixed">
       <parent>X3/base_link</parent>
       <child>X3/lidar_link</child>
-=======
-    <joint name="lidar_joint" type="fixed">
-      <parent>X3/base_link</parent>
-      <child>lidar_link</child>
->>>>>>> 5d3407722554ed24e410dee12611821a1564a325:deliverables/x3/model.sdf
     </joint>
     <link name='X3/rotor_0'>
       <pose frame=''>0.13 -0.22 0.023 0 -0 0</pose>

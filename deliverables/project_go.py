@@ -279,7 +279,7 @@ def make_points(stl_file_path,model_name,model_size):
     # Load the STL file as a triangle mesh
     mesh = o3d.io.read_triangle_mesh(stl_file_path)
     mesh.compute_vertex_normals()
-    pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**2.6))
+    pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**3.5))
 
     # Save as a .pcd file (set write_ascii=True if you need human-readable text)
     o3d.io.write_point_cloud(f"{model_name}.pcd", pcd, write_ascii=False)
@@ -365,6 +365,8 @@ shape = (size,size,size)
 matrix = np.zeros(shape, dtype=bool)
 maze, graph = mz.Carve(matrix, mode)
 
+matrix = 1 - matrix
+
 #create maze STL and Graph Pickle
 mz.CreateMesh(maze,graph,model_name)
 stl_file = curDir + (f"/{model_name}"+".stl")
@@ -374,7 +376,7 @@ modelDir = curDir + f"/Project_Assets/Gazebo_resources//models/{model_name}"
 simModDir = curDir + "/Project_Assets/Gazebo_resources/models"
 assetsDir = curDir + "/Project_Assets"
 worldDir = curDir + "/Project_Assets/Gazebo_resources/worlds"
-drone_path = curDir + "/x3"
+drone_path = curDir + "/X3"
 launchDir = curDir + "/Project_Assets/Gazebo_resources/launch"
 shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
@@ -389,7 +391,7 @@ with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
-shutil.copytree(drone_path,simModDir+"/x3")
+shutil.copytree(drone_path,simModDir+"/X3")
 
 randomkey = random.choice(list(graph.dict.keys()))
 

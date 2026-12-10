@@ -1,3 +1,4 @@
+
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -6,11 +7,11 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 
 def generate_launch_description():
-    pkg_name = 'k-pack1'
+    pkg_name = 'kpack'
     pkg_share = get_package_share_directory(pkg_name)
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
-    world_path = os.path.join(pkg_share, 'worlds', 'k-map1_world.sdf')
+    world_path = os.path.join(pkg_share, 'worlds', 'kmap_world.sdf')
     models_path = os.path.join(pkg_share, 'models')
 
     # Add your package's models directory so Gazebo finds model:// URIs

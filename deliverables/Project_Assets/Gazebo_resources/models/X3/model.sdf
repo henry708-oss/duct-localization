@@ -29,10 +29,29 @@
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
-            <uri>model://X3/meshes/X3.dae</uri>
+            <uri>model://X3/meshes/x3.dae</uri>
           </mesh>
         </geometry>
       </visual>
+      <sensor name="X3/imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>200</update_rate>
+        <visualize>false</visualize>
+        <topic>/X3/imu</topic>
+        <gz_frame_id>X3/base_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0002</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
     </link>
     <link name="X3/lidar_link">
       <pose>0 0 0.08 0 0 0</pose>

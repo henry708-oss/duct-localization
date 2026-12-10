@@ -48,14 +48,14 @@
     </model>
 
     <include>
-        <uri>model://k-map1</uri>
-        <name>k-map1</name>
+        <uri>model://kmap</uri>
+        <name>kmap</name>
         <pose>0 0 0 0 0 0</pose>
     </include>
 
     <include>
       <uri>model:///home/henry708/duct-localization/deliverables/X3</uri>
-      <pose>63 4 41 0 0 0</pose>
+      <pose>35 13 4 0 0 0</pose>
       <plugin
     filename="gz-sim-multicopter-control-system"
     name="gz::sim::systems::MulticopterVelocityControl">
@@ -101,6 +101,7 @@
   </plugin>
 
   <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"></plugin>
+
 
   <plugin
     filename="gz-sim-multicopter-motor-model-system"

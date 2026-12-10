@@ -85,7 +85,7 @@ def _Walk(position: list, canTurn: bool, shape:tuple):
 
     
 #----- BORE -----
-def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: int):
+def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
     matrix[current_pos[0],current_pos[1],current_pos[2]] = mode #sets self cube to hollow
 
     #sets flags for bounds checks
@@ -120,13 +120,13 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: int):
     if posX and negY and negZ:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
     # 4:-x,y,-z
-    if negX and negZ and (dirty != 1):
+    if negX and negZ and (1 not in dirty):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
     # 5: x,y,-z ## bottom middle
-    if negZ and (dirty != 2):
+    if negZ and (2 not in dirty):
         matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
     # 6: +x,y,-z
-    if posX and negZ and (dirty != 3):
+    if posX and negZ and (3 not in dirty):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
     # 7: -x,+y,-z
     if negX and posY and negZ:
@@ -149,11 +149,11 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: int):
     if posX and negY:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
     # 13: -x,y,z
-    if negX and (dirty != 4):
+    if negX and (4 not in dirty):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
     # 14: x,y,z --- SELF, SKIP
     # 15: +x,y,z
-    if posX and (dirty != 5):
+    if posX and (5 not in dirty):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
     # 16: -x,+y,z
     if negX and posY:
@@ -176,13 +176,13 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: int):
     if posX and negY and posZ:
         matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
     # 22: -x,y,+z
-    if negX and posZ and (dirty != 6):
+    if negX and posZ and (6 not in dirty):
         matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
     # 23: x,y,+z
-    if posZ and (dirty != 7):
+    if posZ and (7 not in dirty):
         matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
     # 24: +x,y,+z
-    if posX and posZ and (dirty != 8):
+    if posX and posZ and (8 not in dirty):
         matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
 
     # 25: -x,+y,+z mz.CreateMesh
@@ -222,7 +222,7 @@ def Carve(matrix, mode:int):
     #print(cur_pos)
 
     for i in range(5):
-        _Bore(matrix,set_pos, shape, mode, 0)
+        _Bore(matrix,set_pos, shape, mode, [])
         set_pos[1]-=1
 
     position_string = g.getPositionString(set_pos)
@@ -258,13 +258,18 @@ def Carve(matrix, mode:int):
         #actual intersection point
         old_pos = cur_pos.copy()
 
-        dirtyBore = 0
-        dirtBias = random.randint(0,9)# 5% chance to leave a block un cut
+        dirtyBore = []
+        dirtBias = random.randint(0,3)# 5% chance to leave a block un cut
         match dirtBias:
-            case 19:
-                dirtyBore = random.randint(1,8)
+            case 3:
+                for i in range(5):
+                    dirtyBlock = random.randint(1,8)
+                    if dirtyBlock not in dirtyBore:
+                        dirtyBore.append(dirtyBlock)
             case _:
                 pass
+        
+
                 
         turnBias = random.randint(0,4) #about a %20 chance to fork path on each iteration
         match turnBias:                #creates a bias toward straight channels
@@ -324,13 +329,14 @@ def Carve(matrix, mode:int):
 #----- MESH -----
 #adapted from an ai summary, might be buggy
 def CreateMesh(matrix, graph, model_name: str):
-    # Extract surface mesh using Marching Cubes
-    verts, faces, normals, values = measure.marching_cubes(matrix, level=0.5)
-
-    # Create a Trimesh object
-    mesh = tri.Trimesh(vertices=verts, faces=faces, vertex_normals=normals)
-
-    # Export to STL or OBJ (Gazebo supports STL, OBJ, and DAE)
+    # Convert 1s and 0s to boolean grid
+    grid = np.asarray(matrix, dtype=bool)
+    
+    # Get coordinates of all solid (1) voxels
+    centers = np.argwhere(grid)
+    
+    # Generate a single watertight surface mesh with zero interior walls
+    mesh = tri.voxel.ops.multibox(centers, pitch=1.0, remove_internal_faces=True)
     outputfile = model_name + ".stl"
     mesh.export(outputfile)
 
