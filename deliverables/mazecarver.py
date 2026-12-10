@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 import trimesh as tri
 from skimage import measure
 import graph as g
+import rtree
 
 #----- BEARING -----
 def _GetNewBearing():
@@ -324,11 +325,12 @@ def Carve(matrix, mode:int):
         if iters < 0:
             running = False
 
-    return matrix, maze_graph
+    return matrix, maze_graph, set_pos
 
 #----- MESH -----
 #adapted from an ai summary, might be buggy
-def CreateMesh(matrix, graph, model_name: str):
+def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
+    del starting_pos[-1]
     # Convert 1s and 0s to boolean grid
     grid = np.asarray(matrix, dtype=bool)
     
@@ -338,6 +340,35 @@ def CreateMesh(matrix, graph, model_name: str):
     # Generate a single watertight surface mesh with zero interior walls
     mesh = tri.voxel.ops.multibox(centers, pitch=1.0, remove_internal_faces=True)
     outputfile = model_name + ".stl"
+
+    #Following adapted from AI
+    # 1. Group adjacent coplanar faces into "facets" (flat planes)
+    facets = mesh.facets
+    facet_normals = mesh.facets_normal
+
+    # Option A: Pick a plane closest to a known 3D point on that wall/floor
+    target_point = np.array([starting_pos])  # Replace with a point on the plane
+    _, _, closest_face = mesh.nearest.on_surface(target_point)
+    target_face_idx = closest_face[0]
+
+    # Find which facet (plane) contains that face
+    plane_to_remove = None
+    for facet in facets:
+        if target_face_idx in facet:
+            plane_to_remove = facet
+            break
+
+    # 2. Create a boolean mask to KEEP everything except that plane
+    keep_mask = np.ones(len(mesh.faces), dtype=bool)
+    if plane_to_remove is not None:
+        keep_mask[plane_to_remove] = False
+
+    # 3. Remove the faces and clean up leftover vertices
+    mesh.update_faces(keep_mask)
+    mesh.remove_unreferenced_vertices()
+
+
+
     mesh.export(outputfile)
 
     with open(f"{model_name}.pkl", "wb") as file:

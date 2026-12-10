@@ -363,12 +363,12 @@ mode = 1
 size = int(sys.argv[1])
 shape = (size,size,size)
 matrix = np.zeros(shape, dtype=bool)
-maze, graph = mz.Carve(matrix, mode)
+maze, graph, mesh_pos = mz.Carve(matrix, mode)
 
 matrix = 1 - matrix
 
 #create maze STL and Graph Pickle
-mz.CreateMesh(maze,graph,model_name)
+mz.CreateMesh(maze,graph,model_name,mesh_pos)
 stl_file = curDir + (f"/{model_name}"+".stl")
 pkl_file = curDir + (f"/{model_name}"+".pkl")
 meshDir = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes"
