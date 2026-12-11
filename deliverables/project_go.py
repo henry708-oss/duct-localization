@@ -343,7 +343,7 @@ if len(sys.argv) == 5:
 curDir = str(pathlib.Path.cwd()) #get working Dir
 
 #create directories
-print("Building Directories")
+print("Building Directories", end= " ")
 pathlib.Path(curDir + "/Project_Assets").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/models").mkdir(parents=True, exist_ok=True)
@@ -351,19 +351,22 @@ pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}").m
 pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/worlds").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/launch").mkdir(parents=True, exist_ok=True)
+print("-- Done")
 
 #create maze
-print("Creating Maze")
+print("Creating Maze", end= " ")
 mode = 1
 size = int(sys.argv[1])
 shape = (size,size,size)
 matrix = np.zeros(shape, dtype=bool)
 maze, graph, mesh_pos = mz.Carve(matrix, mode)
 matrix = 1 - matrix
+print("-- Done")
 
 #create maze STL and Graph Pickle
-print(f"Creating {model_name}.stl and {model_name}.pkl")
+print(f"Creating {model_name}.stl and {model_name}.pkl", end= " ")
 mz.CreateMesh(maze,graph,model_name,mesh_pos)
+print("-- Done")
 
 #Create path variables for shutil
 stl_file = curDir + (f"/{model_name}"+".stl")
@@ -379,14 +382,15 @@ shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
 
 #creates map config
-print("Creating model.config")
+print("Creating model.config", end= " ")
 with open("model.config","w") as file:
     file.write(make_config(model_name))
 conf_file = curDir + ("/model.config")
 shutil.move(conf_file, modelDir)
+print("-- Done")
 
 #create map Sdf
-print("Creating model.sdf")
+print("Creating model.sdf", end= " ")
 with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/model.sdf")
@@ -400,20 +404,23 @@ pos = graph.dict[randomkey].pos
 xpos = str(pos[0])
 ypos =str(pos[1])
 zpos = str(pos[2])
+print("-- Done")
 
 #create world file
-print(f"Creating {model_name}_world.sdf")
+print(f"Creating {model_name}_world.sdf", end= " ")
 with open(f"{model_name}_world.sdf", "w") as file:
     file.write(make_world(model_name, drone_path, xpos + " " + ypos + " " + zpos + " " + "0 0 0"))
 world_file = curDir + (f"/{model_name}_world.sdf")
 shutil.move(world_file, worldDir)
+print("-- Done")
 
 #create launch
-print("Creating sim.launch.py")
+print("Creating sim.launch.py", end= " ")
 with open("sim.launch.py", "w") as file:
     file.write(make_launch(model_name, package_name))
 launch_file = curDir + "/sim.launch.py"
 shutil.move(launch_file, launchDir)
+print("-- Done")
 
 # create pcd
 print(f"Creating {model_name}.pcd NOTE: This could take a few minutes for large maps")
@@ -422,6 +429,6 @@ make_points(stl_file, model_name,size,flag)
 pcd_fil = curDir + (f"/{model_name}"+".pcd")
 shutil.move(pcd_fil,assetsDir)
 stoptime = time.time()
+print("Done")
 
 print(f"All assets built: {int(stoptime)-int(starttime)} secs")
-print("Run 'clearproj.py' to delete all created directories and files")
