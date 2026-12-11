@@ -15,7 +15,7 @@ import shutil
 import pathlib
 import open3d as o3d
 import math
-
+import time
 
 #----- HELPER FUNCS -----
 
@@ -274,18 +274,19 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
 </sdf>
 """
 
-def make_points(stl_file_path,model_name,model_size):
+def make_points(stl_file_path,model_name,model_size,flag):
     # Adapted from google AI summary, query "How to convert .STL to .PCD"
     # Load the STL file as a triangle mesh
     mesh = o3d.io.read_triangle_mesh(stl_file_path)
     mesh.compute_vertex_normals()
-    pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**3.5))
+    pcd = mesh.sample_points_poisson_disk(number_of_points=math.floor(model_size**3.2))
 
     # Save as a .pcd file (set write_ascii=True if you need human-readable text)
     o3d.io.write_point_cloud(f"{model_name}.pcd", pcd, write_ascii=False)
 
     # Optional: Visualize the result
-    o3d.visualization.draw_geometries([pcd])
+    if flag:
+      o3d.visualization.draw_geometries([pcd])
 
 def make_launch(model_name:str, package_name: str):
     return f"""
@@ -391,7 +392,7 @@ with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
-shutil.copytree(drone_path,simModDir+"/X3")
+shutil.copytree(drone_path,simModDir+"/X3", dirs_exist_ok=True)
 
 randomkey = random.choice(list(graph.dict.keys()))
 
@@ -413,10 +414,14 @@ shutil.move(world_file, worldDir)
 
 # create pcd
 stl_file = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes" + (f"/{model_name}"+".stl")
-make_points(stl_file, model_name,size)
+#start = time.time()
+make_points(stl_file, model_name,size,False)
+#end = time.time()
+#seconds = int(end)-int(start)
+#print(f"Making an 80 size graph with 80**3.2 points took {seconds} seconds")
+
 pcd_fil = curDir + (f"/{model_name}"+".pcd")
 shutil.move(pcd_fil,assetsDir)
-
 #create launch
 with open("sim.launch.py", "w") as file:
     file.write(make_launch(model_name, package_name))

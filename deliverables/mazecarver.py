@@ -88,7 +88,8 @@ def _Walk(position: list, canTurn: bool, shape:tuple):
 #----- BORE -----
 def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
     matrix[current_pos[0],current_pos[1],current_pos[2]] = mode #sets self cube to hollow
-
+    #print(f"DIRTY BORE: {dirty}")
+    #DIRTY BORE CARES ABOUT BEARING ADDING LOGIC TO SUPPORT
     #sets flags for bounds checks
     negX = False
     negY = False
@@ -107,97 +108,286 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
     if(current_pos[2]-1 >=0):
           negZ = True
     if(current_pos[2]+1 < shape[2]):
-          posZ = True 
+          posZ = True
 
+    match current_pos[3]:
+        case 1|2: #Bearing on X axis. DityBlocks need to be on Y/Z diffs
+            ## FIRST LAYER
+            # 1: -x,-y,-z
+            if negX and negY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 2: x,-y,-z
+            if negY and negZ and (1 not in dirty):
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]-1] = mode
+            # 3: +x,-y,-z
+            if posX and negY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 4:-x,y,-z
+            if negX and negZ:
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
+            # 5: x,y,-z ## bottom middle
+            if negZ and (2 not in dirty):
+                matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
+            # 6: +x,y,-z
+            if posX and negZ:
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
+            # 7: -x,+y,-z
+            if negX and posY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]-1] = mode
+            # 8: x, +y, -z
+            if posY and negZ and (3 not in dirty):
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]-1] = mode
+            # 9: +x, +y, -z
+            if posX and posY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]-1] = mode
+        
+            ## SECOND LAYER
+            # 10: -x,-y,z
+            if negX and negY:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]] = mode
+            # 11: x,-y,z
+            if  negY and (4 not in dirty):
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]] = mode
+            # 12: +x,-y,z
+            if posX and negY:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
+            # 13: -x,y,z
+            if negX :
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
+            # 14: x,y,z --- SELF, SKIP
+            # 15: +x,y,z
+            if posX:
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
+            # 16: -x,+y,z
+            if negX and posY:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]] = mode
+            # 17: x,+y,z
+            if posY and (5 not in dirty):
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]] = mode
+            # 18: +x,+y,z
+            if posX and posY:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]] = mode
+        
+            ## THIRD LAYER
+            # 19: -x,-y,+z
+            if negX and negY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 20: x,-y,+z
+            if negY and posZ and (6 not in dirty):
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]+1] = mode
+            # 21: +x,-y,+z
+            if posX and negY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 22: -x,y,+z
+            if negX and posZ:
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
+            # 23: x,y,+z
+            if posZ and (7 not in dirty):
+                matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
+            # 24: +x,y,+z
+            if posX and posZ:
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
+        
+            # 25: -x,+y,+z mz.CreateMesh
+            if negX and posY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]+1] = mode
+            # 26: x,+y,+z
+            if posY and posZ and (8 not in dirty):
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]+1] = mode
+            # 27: +x,+y,+z
+            if posX and posY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
-    ## FIRST LAYER
-    # 1: -x,-y,-z
-    if negX and negY and negZ:
-        matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]-1] = mode
-    # 2: x,-y,-z
-    if negY and negZ:
-        matrix[current_pos[0],current_pos[1]-1,current_pos[2]-1] = mode
-    # 3: +x,-y,-z
-    if posX and negY and negZ:
-        matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
-    # 4:-x,y,-z
-    if negX and negZ and (1 not in dirty):
-        matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
-    # 5: x,y,-z ## bottom middle
-    if negZ and (2 not in dirty):
-        matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
-    # 6: +x,y,-z
-    if posX and negZ and (3 not in dirty):
-        matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
-    # 7: -x,+y,-z
-    if negX and posY and negZ:
-        matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]-1] = mode
-    # 8: x, +y, -z
-    if posY and negZ:
-        matrix[current_pos[0],current_pos[1]+1,current_pos[2]-1] = mode
-    # 9: +x, +y, -z
-    if posX and posY and negZ:
-        matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]-1] = mode
+        case 3|4: #Bearing on Y axis, DirtyBlocks need to be on x/z diffs
+            ## FIRST LAYER
+            # 1: -x,-y,-z
+            if negX and negY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 2: x,-y,-z
+            if negY and negZ:
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]-1] = mode
+            # 3: +x,-y,-z
+            if posX and negY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 4:-x,y,-z
+            if negX and negZ and (1 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
+            # 5: x,y,-z ## bottom middle
+            if negZ and (2 not in dirty):
+                matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
+            # 6: +x,y,-z
+            if posX and negZ and (3 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
+            # 7: -x,+y,-z
+            if negX and posY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]-1] = mode
+            # 8: x, +y, -z
+            if posY and negZ:
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]-1] = mode
+            # 9: +x, +y, -z
+            if posX and posY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]-1] = mode
+        
+            ## SECOND LAYER
+            # 10: -x,-y,z
+            if negX and negY:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]] = mode
+            # 11: x,-y,z
+            if  negY:
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]] = mode
+            # 12: +x,-y,z
+            if posX and negY:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
+            # 13: -x,y,z
+            if negX and (4 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
+            # 14: x,y,z --- SELF, SKIP
+            # 15: +x,y,z
+            if posX and (5 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
+            # 16: -x,+y,z
+            if negX and posY:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]] = mode
+            # 17: x,+y,z
+            if posY:
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]] = mode
+            # 18: +x,+y,z
+            if posX and posY:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]] = mode
+        
+            ## THIRD LAYER
+            # 19: -x,-y,+z
+            if negX and negY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 20: x,-y,+z
+            if negY and posZ:
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]+1] = mode
+            # 21: +x,-y,+z
+            if posX and negY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 22: -x,y,+z
+            if negX and posZ and (6 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
+            # 23: x,y,+z
+            if posZ and (7 not in dirty):
+                matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
+            # 24: +x,y,+z
+            if posX and posZ and (8 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
+        
+            # 25: -x,+y,+z mz.CreateMesh
+            if negX and posY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]+1] = mode
+            # 26: x,+y,+z
+            if posY and posZ:
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]+1] = mode
+            # 27: +x,+y,+z
+            if posX and posY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
-    ## SECOND LAYER
-    # 10: -x,-y,z
-    if negX and negY:
-        matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]] = mode
-    # 11: x,-y,z
-    if  negY:
-        matrix[current_pos[0],current_pos[1]-1,current_pos[2]] = mode
-    # 12: +x,-y,z
-    if posX and negY:
-        matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
-    # 13: -x,y,z
-    if negX and (4 not in dirty):
-        matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
-    # 14: x,y,z --- SELF, SKIP
-    # 15: +x,y,z
-    if posX and (5 not in dirty):
-        matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
-    # 16: -x,+y,z
-    if negX and posY:
-        matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]] = mode
-    # 17: x,+y,z
-    if posY:
-        matrix[current_pos[0],current_pos[1]+1,current_pos[2]] = mode
-    # 18: +x,+y,z
-    if posX and posY:
-        matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]] = mode
+        case 5|6: #Bearing on Z axis, DirtyBlocks need to be on x/y diffs    
+            ## FIRST LAYER
+            # 1: -x,-y,-z
+            if negX and negY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 2: x,-y,-z
+            if negY and negZ:
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]-1] = mode
+            # 3: +x,-y,-z
+            if posX and negY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]-1] = mode
+            # 4:-x,y,-z
+            if negX and negZ:
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]-1] = mode
+            # 5: x,y,-z ## bottom middle
+            if negZ:
+                matrix[current_pos[0],current_pos[1],current_pos[2]-1] = mode
+            # 6: +x,y,-z
+            if posX and negZ:
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]-1] = mode
+            # 7: -x,+y,-z
+            if negX and posY and negZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]-1] = mode
+            # 8: x, +y, -z
+            if posY and negZ:
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]-1] = mode
+            # 9: +x, +y, -z
+            if posX and posY and negZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]-1] = mode
+        
+            ## SECOND LAYER
+            # 10: -x,-y,z
+            if negX and negY and (1 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]] = mode
+            # 11: x,-y,z
+            if  negY and (2 not in dirty):
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]] = mode
+            # 12: +x,-y,z
+            if posX and negY and (3 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]] = mode
+            # 13: -x,y,z
+            if negX and (4 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]] = mode
+            # 14: x,y,z --- SELF, SKIP
+            # 15: +x,y,z
+            if posX and (5 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]] = mode
+            # 16: -x,+y,z
+            if negX and posY and (6 not in dirty):
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]] = mode
+            # 17: x,+y,z
+            if posY and (7 not in dirty):
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]] = mode
+            # 18: +x,+y,z
+            if posX and posY and (8 not in dirty):
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]] = mode
+        
+            ## THIRD LAYER
+            # 19: -x,-y,+z
+            if negX and negY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 20: x,-y,+z
+            if negY and posZ:
+                matrix[current_pos[0],current_pos[1]-1,current_pos[2]+1] = mode
+            # 21: +x,-y,+z
+            if posX and negY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
+            # 22: -x,y,+z
+            if negX and posZ:
+                matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
+            # 23: x,y,+z
+            if posZ :
+                matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
+            # 24: +x,y,+z
+            if posX and posZ:
+                matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
+        
+            # 25: -x,+y,+z mz.CreateMesh
+            if negX and posY and posZ:
+                matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]+1] = mode
+            # 26: x,+y,+z
+            if posY and posZ:
+                matrix[current_pos[0],current_pos[1]+1,current_pos[2]+1] = mode
+            # 27: +x,+y,+z
+            if posX and posY and posZ:
+                matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
-    ## THIRD LAYER
-    # 19: -x,-y,+z
-    if negX and negY and posZ:
-        matrix[current_pos[0]-1,current_pos[1]-1,current_pos[2]+1] = mode
-    # 20: x,-y,+z
-    if negY and posZ:
-        matrix[current_pos[0],current_pos[1]-1,current_pos[2]+1] = mode
-    # 21: +x,-y,+z
-    if posX and negY and posZ:
-        matrix[current_pos[0]+1,current_pos[1]-1,current_pos[2]+1] = mode
-    # 22: -x,y,+z
-    if negX and posZ and (6 not in dirty):
-        matrix[current_pos[0]-1,current_pos[1],current_pos[2]+1] = mode
-    # 23: x,y,+z
-    if posZ and (7 not in dirty):
-        matrix[current_pos[0],current_pos[1],current_pos[2]+1] = mode
-    # 24: +x,y,+z
-    if posX and posZ and (8 not in dirty):
-        matrix[current_pos[0]+1,current_pos[1],current_pos[2]+1] = mode
-
-    # 25: -x,+y,+z mz.CreateMesh
-    if negX and posY and posZ:
-        matrix[current_pos[0]-1,current_pos[1]+1,current_pos[2]+1] = mode
-    # 26: x,+y,+z
-    if posY and posZ:
-        matrix[current_pos[0],current_pos[1]+1,current_pos[2]+1] = mode
-    # 27: +x,+y,+z
-    if posX and posY and posZ:
-        matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
+#Adapted from a gemini AI summary of "Effeciently toggle to false all cells in subregion where each orthoganl neighbor is false numpy"
+# Used to avoid an N**3 loop.
+# deletes any "Floaters" left over from dirtyBore
+def _CleanBore(matrix):
+    any_neighbor_true = (
+    matrix[:-2, 1:-1, 1:-1]
+    & matrix[2:, 1:-1, 1:-1]
+    & matrix[1:-1, :-2, 1:-1]
+    & matrix[1:-1, 2:, 1:-1]
+    & matrix[1:-1, 1:-1, :-2]
+    & matrix[1:-1, 1:-1, 2:]
+)
+    matrix[1:-1, 1:-1, 1:-1] |= any_neighbor_true
 
 #----- CARVE -----
-#The main carver function ca mz.CreateMeshlled from main. 
+#The main carver function called from main. 
 #Uses, Bore, Walk, and GetNewBearing internally
 #Args:
 # matrix: A 3d Numpy Array of at least size 30x30x30
@@ -260,10 +450,10 @@ def Carve(matrix, mode:int):
         old_pos = cur_pos.copy()
 
         dirtyBore = []
-        dirtBias = random.randint(0,3)# 5% chance to leave a block un cut
+        dirtBias = random.randint(0,3)# 25% chance to leave a block uncut
         match dirtBias:
             case 3:
-                for i in range(5):
+                for i in range(5):#this value might need some tuning
                     dirtyBlock = random.randint(1,8)
                     if dirtyBlock not in dirtyBore:
                         dirtyBore.append(dirtyBlock)
@@ -324,11 +514,11 @@ def Carve(matrix, mode:int):
         iters-=1
         if iters < 0:
             running = False
-
+    _CleanBore(matrix)
     return matrix, maze_graph, set_pos
 
 #----- MESH -----
-#adapted from an ai summary, might be buggy
+#Adapted from Ai summary of "Convert Numpy Array to STL, watertight"
 def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
     del starting_pos[-1]
     # Convert 1s and 0s to boolean grid
@@ -341,33 +531,22 @@ def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
     mesh = tri.voxel.ops.multibox(centers, pitch=1.0, remove_internal_faces=True)
     outputfile = model_name + ".stl"
 
-    #Following adapted from AI
-    # 1. Group adjacent coplanar faces into "facets" (flat planes)
+    #Following adapted from AI summary of "Delete specific plane of mesh"
     facets = mesh.facets
     facet_normals = mesh.facets_normal
-
-    # Option A: Pick a plane closest to a known 3D point on that wall/floor
-    target_point = np.array([starting_pos])  # Replace with a point on the plane
+    target_point = np.array([starting_pos])
     _, _, closest_face = mesh.nearest.on_surface(target_point)
     target_face_idx = closest_face[0]
-
-    # Find which facet (plane) contains that face
     plane_to_remove = None
     for facet in facets:
         if target_face_idx in facet:
             plane_to_remove = facet
             break
-
-    # 2. Create a boolean mask to KEEP everything except that plane
     keep_mask = np.ones(len(mesh.faces), dtype=bool)
     if plane_to_remove is not None:
         keep_mask[plane_to_remove] = False
-
-    # 3. Remove the faces and clean up leftover vertices
     mesh.update_faces(keep_mask)
     mesh.remove_unreferenced_vertices()
-
-
 
     mesh.export(outputfile)
 
@@ -376,7 +555,7 @@ def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
 
 #----- VISUALIZER -----
 def Vis(matrix, name, flag):
-    #implementation adapted from a google AI summary
+    #implementation adapted from a google AI summary. Used only in testing to verify output.
     fig = plt.figure(figsize=(8, 6))
     ax = fig.add_subplot(111, projection='3d')
 

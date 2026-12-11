@@ -1,0 +1,31 @@
+
+
+List of Nodes, Message types and functions in the localization system
+
+BRAIN:
+- Brain Node serves as a central data hub, converting message types and routing appropriate info
+    SUBS:
+        safe - bool from OBSTACLE_AVOIDANCE
+
+    PUBS:
+
+OBSTACLE_AVOIDANCE:
+- runs a saftey check algorithm using LIDAR data. 
+    SUBS:
+    
+    PUBS:
+        safe
+
+GOAL:
+- publishes a stack of goal poses
+    SUBS:
+
+    PUBS:
+
+DRIVE:
+- handles the conversion between the string types used in brain and goal to cmd_vel
+    SUBS:
+    
+
+    PUBS:
+        cmd_vel

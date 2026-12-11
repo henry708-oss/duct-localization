@@ -28,8 +28,7 @@ class Drive_Node(Node):
         self.brain_subscriber = self.create_subscription(
             #MSGTYPE, String of "x,y,z" global frame
             #Topic, Something like "pose"
-            self.brain_callback, 
-            10
+            self.brain_callbac
         )
         self.get_logger().info("Driver started")
 

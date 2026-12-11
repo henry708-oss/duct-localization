@@ -8,4 +8,4 @@ matrix = np.zeros(shape, dtype=bool)
 maze, graph, mesh_pos = mz.Carve(matrix, mode)
 mz.CreateMesh(maze,graph,"test_mesh", mesh_pos)
 
-#mz.Vis(matrix, "Module Test", mode)
+mz.Vis(matrix, "Module Test", mode)
