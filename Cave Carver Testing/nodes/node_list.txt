@@ -25,7 +25,7 @@ GOAL:
 DRIVE:
 - handles the conversion between the string types used in brain and goal to cmd_vel
     SUBS:
-    
+        drive
 
     PUBS:
         cmd_vel

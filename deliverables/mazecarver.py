@@ -86,10 +86,12 @@ def _Walk(position: list, canTurn: bool, shape:tuple):
 
     
 #----- BORE -----
+# "Digs" through the volume to create tunnels. 
+# Fairly brute force, but it verifies all "blocks" in the 3x3 centered on 
+# current_pose are legal accesses, and then toggles them. 
 def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
-    matrix[current_pos[0],current_pos[1],current_pos[2]] = mode #sets self cube to hollow
-    #print(f"DIRTY BORE: {dirty}")
-    #DIRTY BORE CARES ABOUT BEARING ADDING LOGIC TO SUPPORT
+    matrix[current_pos[0],current_pos[1],current_pos[2]] = mode #sets current_pose cube to hollow
+
     #sets flags for bounds checks
     negX = False
     negY = False
@@ -110,6 +112,8 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
     if(current_pos[2]+1 < shape[2]):
           posZ = True
 
+    #DELETE BLOCKS
+    #If block is dirty, then that block is skipped.
     match current_pos[3]:
         case 1|2: #Bearing on X axis. DityBlocks need to be on Y/Z diffs
             ## FIRST LAYER
@@ -372,10 +376,13 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
             if posX and posY and posZ:
                 matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
-#Adapted from a gemini AI summary of "Effeciently toggle to false all cells in subregion where each orthoganl neighbor is false numpy"
-# Used to avoid an N**3 loop.
+# Function _ClearFloatingBlocks, Adapted from a gemini AI 
+# summary of "Effeciently toggle to true all cells in 
+# subregion where each orthoganal neighbor is true numpy"
+# Used to avoid an N**3 loop over entire matrix
 # deletes any "Floaters" left over from dirtyBore
-def _CleanBore(matrix):
+# This only happens when the bore creates a large cavern
+def _ClearFloatingBlocks(matrix):
     any_neighbor_true = (
     matrix[:-2, 1:-1, 1:-1]
     & matrix[2:, 1:-1, 1:-1]
@@ -385,6 +392,43 @@ def _CleanBore(matrix):
     & matrix[1:-1, 1:-1, 2:]
 )
     matrix[1:-1, 1:-1, 1:-1] |= any_neighbor_true
+
+# clears the centerline of the maze
+# Iterates through bore poses and guarantees that all 
+# blocks on axis bearing are clear
+def _CleanBore(matrix, poseStack:list, mode):
+    while poseStack:
+        pose = poseStack.pop()
+        match pose[3]:
+            case 1|2:
+                matrix[pose[0],pose[1],pose[2]] = mode
+                matrix[pose[0]-1,pose[1],pose[2]] = mode
+                matrix[pose[0]+1,pose[1],pose[2]] = mode
+            case 3|4:
+                matrix[pose[0],pose[1],pose[2]] = mode
+                matrix[pose[0],pose[1]-1,pose[2]] = mode
+                matrix[pose[0],pose[1]+1,pose[2]] = mode
+            case 5|6:
+                matrix[pose[0],pose[1],pose[2]] = mode
+                matrix[pose[0],pose[1],pose[2]-1] = mode
+                matrix[pose[0],pose[1],pose[2]+1] = mode
+        # This second match catches blocks on the centerline
+        # caused by a pivot
+        if poseStack and pose[3] != poseStack[-1][3]:
+            match poseStack[-1][3]:
+                case 1|2:
+                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
+                    matrix[poseStack[-1][0]-1,poseStack[-1][1],poseStack[-1][2]] = mode
+                    matrix[poseStack[-1][0]+1,poseStack[-1][1],poseStack[-1][2]] = mode
+                case 3|4:
+                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
+                    matrix[poseStack[-1][0],poseStack[-1][1]-1,poseStack[-1][2]] = mode
+                    matrix[poseStack[-1][0],poseStack[-1][1]+1,poseStack[-1][2]] = mode
+                case 5|6:
+                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
+                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]-1] = mode
+                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]+1] = mode
+
 
 #----- CARVE -----
 #The main carver function called from main. 
@@ -406,12 +450,13 @@ def Carve(matrix, mode:int):
     cur_z = random.randint(6, shape[2]-7)
 
     #bearing determines which way the "drill" moves. 1 = pos x, 2 neg x, 3 pos y, 4 neg y, 5 pos z, 6 neg z
-    #always starts drilling into the cube
+    #always starts drilling into the cube, so positive y
     cur_bearing = 3
     cur_pos = [cur_x, cur_y, cur_z, cur_bearing]
     set_pos = cur_pos.copy()
     #print(cur_pos)
 
+    #digs out exit channel
     for i in range(5):
         _Bore(matrix,set_pos, shape, mode, [])
         set_pos[1]-=1
@@ -442,26 +487,24 @@ def Carve(matrix, mode:int):
     running = True
     canTurn = False
     iters = math.floor(min(shape)**1.65)#based on visuals, this ratio seems good.
-    
+    poseStack = []
     while(running):
         #keeps track of old position to in order to leave the base code as untouched as possible
         #If a turn happens will take old position and leave a node there since that is the
         #actual intersection point
         old_pos = cur_pos.copy()
-
+        poseStack.append(cur_pos.copy())#a stack of all seen poses. Used for CleanBore in final steps
         dirtyBore = []
-        dirtBias = random.randint(0,3)# 25% chance to leave a block uncut
+        dirtBias = random.randint(0,2)# 33% chance to leave at least 1 block uncut
         match dirtBias:
-            case 3:
+            case 2:
                 for i in range(5):#this value might need some tuning
                     dirtyBlock = random.randint(1,8)
                     if dirtyBlock not in dirtyBore:
                         dirtyBore.append(dirtyBlock)
             case _:
                 pass
-        
-
-                
+          
         turnBias = random.randint(0,4) #about a %20 chance to fork path on each iteration
         match turnBias:                #creates a bias toward straight channels
             case 4:
@@ -512,13 +555,15 @@ def Carve(matrix, mode:int):
             most_recent = maze_graph.dict[position_string]
 
         iters-=1
-        if iters < 0:
+        if iters < 0: 
             running = False
-    _CleanBore(matrix)
+    #cleanup on the tunnels
+    _CleanBore(matrix, poseStack, mode)
+    _ClearFloatingBlocks(matrix)
     return matrix, maze_graph, set_pos
 
 #----- MESH -----
-#Adapted from Ai summary of "Convert Numpy Array to STL, watertight"
+# Integrates elements from Ai summary of "Convert Numpy Array to STL, watertight"
 def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
     del starting_pos[-1]
     # Convert 1s and 0s to boolean grid
@@ -531,7 +576,8 @@ def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
     mesh = tri.voxel.ops.multibox(centers, pitch=1.0, remove_internal_faces=True)
     outputfile = model_name + ".stl"
 
-    #Following adapted from AI summary of "Delete specific plane of mesh"
+    # Following adapted from AI summary of "Delete specific plane of mesh"
+    # guarantees exit is preserved
     facets = mesh.facets
     facet_normals = mesh.facets_normal
     target_point = np.array([starting_pos])
@@ -555,7 +601,7 @@ def CreateMesh(matrix, graph, model_name: str, starting_pos:list):
 
 #----- VISUALIZER -----
 def Vis(matrix, name, flag):
-    #implementation adapted from a google AI summary. Used only in testing to verify output.
+    #implementation adapted from a google AI summary. Used in testing carver to verify output.
     fig = plt.figure(figsize=(8, 6))
     ax = fig.add_subplot(111, projection='3d')
 

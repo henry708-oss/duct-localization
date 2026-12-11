@@ -2,7 +2,6 @@
 # 
 # Authored by Zach Strahan
 #
-#
 # Drive_Node subscribes to Brain and receives a string that it converts into velocity commands
 #
 
@@ -11,68 +10,52 @@
 import rclpy
 from rclpy.node import Node
 
+from geometry_msgs.msg import Twist
 
-class Drive_Node(Node):
+class DriveNode(Node):
     def __init__(self):
-        super().__init__('DriverVelocity')
-        self.cur_cmd = VelocityReferenceStamped()
-        topic = f'/{self.uav_name}/control_manager/velocity_reference' # needed by MRS_UAV
-        self.pub = self.create_publisher(
-            VelocityReferenceStamped, 
-            topic, 
-            10) # from MRS_msgs, needed by MRS_UAV
+        super().__init__('Pilot')
 
-        # Publish at 20 Hz (0.05s) so ControlManager does not time out. Needed by MRs_UAV
-        self.timer = self.create_timer(0.05, self.timer_callback)
+        #Internals
+        self.timer = self.create_timer(0.5, self.timer_callback) #.5sec timer
+        self.msg = Twist()
         
-        self.brain_subscriber = self.create_subscription(
-            #MSGTYPE, String of "x,y,z" global frame
-            #Topic, Something like "pose"
-            self.brain_callbac
-        )
-        self.get_logger().info("Driver started")
+        #Publishers
+        self.pub = self.create_publisher(
+            Twist, 
+            "X3/cmd_vel", 
+            10) 
+        
 
-    #format of VelocityReferenceStamped struct taken from AI summary
-    def brain_callback(self, #MSGTYPE
-                       ):
-        #logic for converting incoming string from brain to a velocity command. Essentially sets Velocity Referenced Stamped
-        self.cur_cmd.header.stamp = self.get_clock().now().to_msg()
-        # Use '{uav_name}/fcu_untilted' for horizontal body-frame velocity,
-        # or '{uav_name}/world_origin' / '{uav_name}/local_origin' for world frame
-        self.cur_cmd.header.frame_id = f'{self.uav_name}/world_origin'
+        # TODO Subscriptions
+        self.drive = self.create_subscriber()
 
-        #EDIT WITH CORRECT TYPES
-        msg = MSG.split(",")
+    def drive_callback(self, heading:str):
+        #Heading comes as a string of form
+        #"x,y,z"
+        #were one is +/-1 and rest zero
+        #clear all velocities
+        self.msg.linear.x = 0
+        self.msg.linear.y = 0
+        self.msg.linear.z = 0
+        bearing = heading.split(",")
+        #Since only one will be non-zero, only that "channel" is updated
+        if float(bearing[0]) != 0:
+            self.msg.linear.x = float(bearing[0])
+        if float(bearing[1]) != 0:
+            self.msg.linear.y = float(bearing[1])
+        if float(bearing[2]) != 0:
+            self.msg.linear.z = float(bearing[2])
 
-        # Linear velocity (m/s)
-        self.cur_cmd.reference.velocity.x = float(msg[0])   # Forward
-        self.cur_cmd.reference.velocity.y = float(msg[1])   # Left
-        self.cur_cmd.reference.velocity.z = float(msg[2])   # Up
-
-        # Optional: hold a fixed altitude instead of using velocity.z
-        self.cur_cmd.reference.use_altitude = False
-        self.cur_cmd.reference.altitude = 3.0
-
-        # Heading control: set either use_heading OR use_heading_rate to True
-        self.cur_cmd.reference.use_heading = False
-        self.cur_cmd.reference.heading = 0.0          # rad
-
-        self.cur_cmd.reference.use_heading_rate = False
-        self.cur_cmd.reference.heading_rate = 0.2     # rad/s (counter-clockwise yaw)
-    
-
-    #essentiall a while loop for updating the velocity commands
     def timer_callback(self):
-        self.pub.publish(self.cur_cmd)
-
+        self.pub.publish(self.msg)
 
 def main(args=None):
     rclpy.init(args=args)
-    node = Drive_Node()
+    node = DriveNode()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()
