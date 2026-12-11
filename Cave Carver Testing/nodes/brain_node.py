@@ -1,4 +1,4 @@
-# the central data processing node for drone goal orientation
+# The central data processing node for drone goal orientation
 #
 # Authored by Zach Strahan
 #
@@ -9,17 +9,23 @@
 
 
 
-
+from enum import Enum
 import rclpy
 from rclpy.node import Node
+from std_msgs.msg import String
+
+class Mode(Enum):
+    EXPLORE = 0
+    ESCAPE = 1
 
 class Brain(Node):
     def __init__(self):
-        super().__init__('Brain On')
+        super().__init__('Overseer')
         self.goal_pose = ""
         self.localized = False
         self.pose = ""
-        self.diff = ""
+        self.axis = ""
+        self.mode = Mode.EXPLORE
 
         #publishes "BOOL,X,Y,Z"
         self.pose_vec = self.create_publisher(
@@ -28,10 +34,12 @@ class Brain(Node):
             10
         )
 
-        #publishes "diffX,diffY,diffZ"
+        # publishes "X,Y,Z"
+        # Where the axis of required motion
+        # is +/- 1 and others 0
         self.drive = self.create_publisher(
-            #args1
-            #args2,
+            String,
+            '/drive',
             10
         )
 
@@ -54,7 +62,7 @@ class Brain(Node):
         )
         self.timer = self.create_timer(0.1, self.timer_callback)
     
-
+    #Expects string of X,Y,Z from goal
     def goal_callback(self, goal:str):
         target = goal.split(",")
         current = self.pose.split(",") #this has a leading bool value. Pose begins at current[1]
@@ -69,19 +77,32 @@ class Brain(Node):
         diffX = targetX-curX
         diffY = targetY-curY
         diffZ = targetZ-curZ
+        direction = 0
 
         vector = max(diffX,diffY,diffZ)
         if vector == diffX:
-            self.diff = str(diffX)+",0,0"
+            if diffX < 0:
+                direction = -1
+            else:
+                direction = 1
+            self.diff = str(direction)+",0,0"
         elif vector == diffY:
-            self.diff = "0,"+str(diffY)+",0"
+            if diffY < 0:
+                direction = -1
+            else:
+                direction = 1
+            self.diff = "0,"+str(direction)+",0"
         elif vector == diffZ:
-            self.diff = "0,0,"+str(diffZ) 
+            if diffZ < 0:
+                direction = -1
+            else:
+                direction = 1
+            self.diff = "0,0,"+str(direction) 
                
 
     def timer_callback(self):
         self.pose_vec.pub(self.pose)
-        self.drive.pub(self.diff)
+        self.drive.pub(self.axis)
 
 
 

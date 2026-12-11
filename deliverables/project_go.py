@@ -1,12 +1,10 @@
 #
-#launch file for project CSCI_4551
+# Build file for term project CSCI_4551, FA 2026
 #
 # Zach Strahan, Kellan Henry
 #
-#
 
 #----- DEPENDENCIES -----
-
 import random
 import mazecarver as mz
 import numpy as np
@@ -18,7 +16,6 @@ import math
 import time
 
 #----- HELPER FUNCS -----
-
 def make_config(model_name: str):
     return f"""<?xml version="1.0"?>
 <model>
@@ -34,7 +31,6 @@ def make_config(model_name: str):
 """
 
 def make_sdf(model_name: str):
-    #We might need to make the two scale fields match
     return f"""<?xml version="1.0" ?>
 <sdf version="1.6">
     <model name="{model_name}">
@@ -327,29 +323,27 @@ def generate_launch_description():
 """
 
 #----- MAIN -----
-
-#setup dirs
-    #project Assets
-        #gazebo resources
-            #modelname folder
-                #meshes
-            #config
-            #sdf
-        #pickle - graph data
-        #points - .pcd for localization
-
 #Error check on CL Args        
 if (len(sys.argv)<4):
   print("Error: Bad Args")
   print("Usage: python3 project_go.py mapsize model_name package_name")
-  print ("EG: python3 project_go.py 80 myModel mypackage")
+  print("EG: python3 project_go.py 80 myModel mypackage")
+  print("Optional args: -s to display pcd")
+  print("EG: python3 project_go.py 80 myModel mypackage -s")
   sys.exit(1)
 
-#create directories
+#init variables
+starttime = time.time()
 model_name = sys.argv[2]
 package_name = sys.argv[3]
+flag = False
+if len(sys.argv) == 5:
+    if sys.argv[4] == "-s":
+        flag = True
 curDir = str(pathlib.Path.cwd()) #get working Dir
-#make subfolders
+
+#create directories
+print("Building Directories")
 pathlib.Path(curDir + "/Project_Assets").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/models").mkdir(parents=True, exist_ok=True)
@@ -358,18 +352,20 @@ pathlib.Path(curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/mes
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/worlds").mkdir(parents=True, exist_ok=True)
 pathlib.Path(curDir + "/Project_Assets/Gazebo_resources/launch").mkdir(parents=True, exist_ok=True)
 
-
 #create maze
+print("Creating Maze")
 mode = 1
 size = int(sys.argv[1])
 shape = (size,size,size)
 matrix = np.zeros(shape, dtype=bool)
 maze, graph, mesh_pos = mz.Carve(matrix, mode)
-
 matrix = 1 - matrix
 
 #create maze STL and Graph Pickle
+print(f"Creating {model_name}.stl and {model_name}.pkl")
 mz.CreateMesh(maze,graph,model_name,mesh_pos)
+
+#Create path variables for shutil
 stl_file = curDir + (f"/{model_name}"+".stl")
 pkl_file = curDir + (f"/{model_name}"+".pkl")
 meshDir = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes"
@@ -382,18 +378,22 @@ launchDir = curDir + "/Project_Assets/Gazebo_resources/launch"
 shutil.move(stl_file,meshDir)
 shutil.move(pkl_file, assetsDir)
 
-#creates config and sdf
+#creates map config
+print("Creating model.config")
 with open("model.config","w") as file:
     file.write(make_config(model_name))
 conf_file = curDir + ("/model.config")
 shutil.move(conf_file, modelDir)
 
+#create map Sdf
+print("Creating model.sdf")
 with open("model.sdf", "w") as file:
     file.write(make_sdf(model_name))
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
 shutil.copytree(drone_path,simModDir+"/X3", dirs_exist_ok=True)
 
+#this will be ground truth of the drone's initial pose
 randomkey = random.choice(list(graph.dict.keys()))
 
 pos = graph.dict[randomkey].pos
@@ -401,29 +401,27 @@ xpos = str(pos[0])
 ypos =str(pos[1])
 zpos = str(pos[2])
 
-
+#create world file
+print(f"Creating {model_name}_world.sdf")
 with open(f"{model_name}_world.sdf", "w") as file:
     file.write(make_world(model_name, drone_path, xpos + " " + ypos + " " + zpos + " " + "0 0 0"))
 world_file = curDir + (f"/{model_name}_world.sdf")
 shutil.move(world_file, worldDir)
 
-# with open(f"{model_name}_world.config","w") as file:
-#     file.write(make_config(model_name))
-# conf_file = curDir + (f"/{model_name}_world"+".config")
-# shutil.move(conf_file, modelDir)
-
-# create pcd
-stl_file = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes" + (f"/{model_name}"+".stl")
-#start = time.time()
-make_points(stl_file, model_name,size,False)
-#end = time.time()
-#seconds = int(end)-int(start)
-#print(f"Making an 80 size graph with 80**3.2 points took {seconds} seconds")
-
-pcd_fil = curDir + (f"/{model_name}"+".pcd")
-shutil.move(pcd_fil,assetsDir)
 #create launch
+print("Creating sim.launch.py")
 with open("sim.launch.py", "w") as file:
     file.write(make_launch(model_name, package_name))
 launch_file = curDir + "/sim.launch.py"
 shutil.move(launch_file, launchDir)
+
+# create pcd
+print(f"Creating {model_name}.pcd NOTE: This could take a few minutes for large maps")
+stl_file = curDir + f"/Project_Assets/Gazebo_resources/models/{model_name}/meshes" + (f"/{model_name}"+".stl")
+make_points(stl_file, model_name,size,flag)
+pcd_fil = curDir + (f"/{model_name}"+".pcd")
+shutil.move(pcd_fil,assetsDir)
+stoptime = time.time()
+
+print(f"All assets built: {int(stoptime)-int(starttime)} secs")
+print("Run 'clearproj.py' to delete all created directories and files")

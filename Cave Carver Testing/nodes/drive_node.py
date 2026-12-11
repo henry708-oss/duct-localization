@@ -26,26 +26,28 @@ class DriveNode(Node):
             "X3/cmd_vel", 
             10) 
         
-
         # TODO Subscriptions
         self.drive = self.create_subscriber()
 
     def drive_callback(self, heading:str):
-        #Heading comes as a string of form
-        #"x,y,z"
-        #were one is +/-1 and rest zero
-        #clear all velocities
+        # Heading comes as a string of form
+        # "x,y,z"
+        # were one is +/-1 and rest zero
+        # clear all velocities
         self.msg.linear.x = 0
         self.msg.linear.y = 0
         self.msg.linear.z = 0
         bearing = heading.split(",")
-        #Since only one will be non-zero, only that "channel" is updated
-        if float(bearing[0]) != 0:
-            self.msg.linear.x = float(bearing[0])
-        if float(bearing[1]) != 0:
-            self.msg.linear.y = float(bearing[1])
-        if float(bearing[2]) != 0:
-            self.msg.linear.z = float(bearing[2])
+        if bearing ==['']: #brain hasn't issued any commands yet
+            pass
+        else:
+            #Since only one will be non-zero, only that "channel" is updated
+            if float(bearing[0]) != 0:
+                self.msg.linear.x = float(bearing[0])
+            if float(bearing[1]) != 0:
+                self.msg.linear.y = float(bearing[1])
+            if float(bearing[2]) != 0:
+                self.msg.linear.z = float(bearing[2])
 
     def timer_callback(self):
         self.pub.publish(self.msg)

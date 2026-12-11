@@ -10,7 +10,7 @@ BRAIN:
     PUBS:
 
 OBSTACLE_AVOIDANCE:
-- runs a saftey check algorithm using LIDAR data. 
+- runs a saftey check algorithm from LIDAR data. 
     SUBS:
     
     PUBS:
@@ -26,6 +26,13 @@ DRIVE:
 - handles the conversion between the string types used in brain and goal to cmd_vel
     SUBS:
         drive
+    PUBS:
+        X3/cmd_vel
+
+LOCALIZER:
+- the endpoint of a subsystem of nodes, actually handles the localization work
+    SUBS:
+        *Whatever is needed by our localizer tool
 
     PUBS:
-        cmd_vel
+        estim/pose
