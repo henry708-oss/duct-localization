@@ -9,7 +9,6 @@
 #!/usr/bin/env python3
 import rclpy
 from rclpy.node import Node
-
 from geometry_msgs.msg import Twist
 
 class DriveNode(Node):
@@ -27,7 +26,7 @@ class DriveNode(Node):
             10) 
         
         # TODO Subscriptions
-        self.drive = self.create_subscriber()
+        self.drive = self.create_subscription()
 
     def drive_callback(self, heading:str):
         # Heading comes as a string of form
@@ -38,10 +37,7 @@ class DriveNode(Node):
         self.msg.linear.y = 0
         self.msg.linear.z = 0
         bearing = heading.split(",")
-        if bearing ==['']: #brain hasn't issued any commands yet
-            pass
-        else:
-            #Since only one will be non-zero, only that "channel" is updated
+        if bearing != ['']: #brain hasn't issued any commands yet, do nothing
             if float(bearing[0]) != 0:
                 self.msg.linear.x = float(bearing[0])
             if float(bearing[1]) != 0:

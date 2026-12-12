@@ -13,6 +13,11 @@ from enum import Enum
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
+from geometry_msgs.msg import PoseWithCovarianceStamped
+    #Form:
+    #msg.position. =x,y,z as FLOAT64
+    #msg.oriention = rotation stuff(Probably not needed for us)
+    #msg.covarience = 6x6 covarmat
 
 class Mode(Enum):
     EXPLORE = 0
@@ -23,14 +28,15 @@ class Brain(Node):
         super().__init__('Overseer')
         self.goal_pose = ""
         self.localized = False
-        self.pose = ""
+        self.potens_pose = ""
+        self.cert_pose = ""
         self.axis = ""
         self.mode = Mode.EXPLORE
 
         #publishes "BOOL,X,Y,Z"
         self.pose_vec = self.create_publisher(
-            #type, 
-            #Topic, 
+            String, 
+            '/believed_pose',
             10
         )
 
@@ -43,12 +49,11 @@ class Brain(Node):
             10
         )
 
-        self.status = self.create_subscriber(
-            #status Node args
-        )
-
-        self.local =  self.create_subscriber(
-            #locailizer args 
+        self.localize =  self.create_subscription(
+            PoseWithCovarianceStamped,
+            '/pcl_pose', #the topic rasaski's localizer uses
+            self.local_callback,
+            10
         )
 
         self.found = self.create_subscriber(
@@ -56,16 +61,30 @@ class Brain(Node):
         )
 
         self.goal = self.create_subscriber(
-            #goal_pose args
+            String,
             self.goal_callback,
             10
         )
-        self.timer = self.create_timer(0.1, self.timer_callback)
-    
+        
+        self.timer = self.create_timer(0.5, self.timer_callback)
+
+
+    #----- LOCALIZE -----
+    def local_callback(self, pose:PoseWithCovarianceStamped):
+        #Gather data from message
+        x = str(pose.position[0])
+        y = str(pose.position[1])
+        z = str(pose.position[2])
+        #convert to expected form
+        local_pose = f"{x},{y},{z}"
+        self.potens_pose = local_pose
+
+    # ----- DRIVE -----
     #Expects string of X,Y,Z from goal
     def goal_callback(self, goal:str):
+        self.goal = goal
         target = goal.split(",")
-        current = self.pose.split(",") #this has a leading bool value. Pose begins at current[1]
+        current = self.cert_pose.split(",") #this has a leading bool value. Pose begins at current[1]
         targetX = float(target[0])
         targetY = float(target[1])
         targetZ = float(target[2])
@@ -79,31 +98,32 @@ class Brain(Node):
         diffZ = targetZ-curZ
         direction = 0
 
+        #The value here will translate to m/s, so we don't want to go too fast. Each "Block" of the maze is 1m cubed, so 1m/s is actually pretty quick in our maze.
         vector = max(diffX,diffY,diffZ)
         if vector == diffX:
             if diffX < 0:
-                direction = -1
+                direction = -0.5
             else:
-                direction = 1
-            self.diff = str(direction)+",0,0"
+                direction = 0.5
+            self.diff = str(direction)+",0.0,0.0"
         elif vector == diffY:
             if diffY < 0:
-                direction = -1
+                direction = 0.5
             else:
-                direction = 1
-            self.diff = "0,"+str(direction)+",0"
+                direction = -0.5
+            self.diff = "0.0,"+str(direction)+",0.0"
         elif vector == diffZ:
             if diffZ < 0:
-                direction = -1
+                direction = -0.5
             else:
-                direction = 1
+                direction = 0.5
             self.diff = "0,0,"+str(direction) 
                
-
+    #----- EVENT LOOP -----
     def timer_callback(self):
+        self.get_logger().info(f"GoalPose: {self.goal}, Believed Pose: {self.potens_pose}")
         self.pose_vec.pub(self.pose)
         self.drive.pub(self.axis)
-
 
 
 def main(args=None):
