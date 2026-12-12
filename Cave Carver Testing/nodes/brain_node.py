@@ -71,15 +71,16 @@ class Brain(Node):
 
     #----- LOCALIZE -----
     def local_callback(self, pose:PoseWithCovarianceStamped):
-        #Gather data from message
-        x = str(pose.position[0])
-        y = str(pose.position[1])
-        z = str(pose.position[2])
-        #convert to expected form
-        local_pose = f"{x},{y},{z}"
-        self.potens_pose = local_pose
-        self.localize = True
-        self.cert_pose = str(self.localize)+","+self.potens_pose
+        if not self.localize:
+            #Gather data from message
+            x = str(pose.pose.pose.position.x)
+            y = str(pose.pose.pose.position.y)
+            z = str(pose.pose.pose.position.z)
+            #convert to expected form
+            local_pose = f"{x},{y},{z}"
+            self.potens_pose = local_pose
+            self.localize = True
+            self.cert_pose = str(self.localize)+","+self.potens_pose
 
     # ----- DRIVE -----
     #Expects string of X,Y,Z from goal
