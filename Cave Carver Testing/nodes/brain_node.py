@@ -78,6 +78,8 @@ class Brain(Node):
         #convert to expected form
         local_pose = f"{x},{y},{z}"
         self.potens_pose = local_pose
+        self.localize = True
+        self.cert_pose = str(self.localize)+","+self.potens_pose
 
     # ----- DRIVE -----
     #Expects string of X,Y,Z from goal
@@ -122,7 +124,7 @@ class Brain(Node):
     #----- EVENT LOOP -----
     def timer_callback(self):
         self.get_logger().info(f"GoalPose: {self.goal}, Believed Pose: {self.potens_pose}")
-        self.pose_vec.pub(self.pose)
+        self.pose_vec.pub(self.cert_pose)
         self.drive.pub(self.axis)
 
 
