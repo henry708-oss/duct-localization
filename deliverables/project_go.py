@@ -14,6 +14,8 @@ import pathlib
 import open3d as o3d
 import math
 import time
+import copy
+import pickle
 
 #----- HELPER FUNCS -----
 def make_config(model_name: str):
@@ -396,14 +398,55 @@ with open("model.sdf", "w") as file:
 sdf_file = curDir + (f"/model.sdf")
 shutil.move(sdf_file, modelDir)
 shutil.copytree(drone_path,simModDir+"/X3", dirs_exist_ok=True)
+print("-- Done")
 
+print("Doing distance work")
+
+pose_init = False
+while not pose_init:
+  flight_distance = random.randint(150,250)
+  #All legal points from starting box of "-10,-10,1" lie at x+y+abs(z-1)= DIST-20 are solutions, where x,y,z must be positive and z>1. Upper bounds of MAPSIZE
+  #Generate all possile points
+  #Adapted to general form from a Gemini walkthrough of "Find all points in 1st octanct at taxicab distance 150 from point -10,-10,1"
+  points_at_dist  = [
+      (x, y, z)
+      for x in range(1, size)
+      for y in range(1, size)
+      if 2 <= (z:=flight_distance - x - y) <= size-1
+  ]
+
+  legal_points = []
+  for point in points_at_dist:
+      if matrix[point[0],point[1],point[2]] == 1:
+          legal_points.append(point)
+
+  num_points = len(legal_points)
+  if num_points > 0:
+      pose_init = True
+print(f"Choosing from {num_points} valid starting locations")
+
+starting_point = legal_points[random.randint(0,num_points)]
+min_point = []
+min_score = math.inf
+for node in graph.dict.values():
+    score = math.dist(starting_point, node.pos[:3])
+    if score < min_score:
+        min_score = score
+        min_point = copy.deepcopy(node.pos)
+        
 #this will be ground truth of the drone's initial pose
-randomkey = random.choice(list(graph.dict.keys()))
+xpos = str(min_point[0])
+ypos = str(min_point[1])
+zpos = str(min_point[2])
+print(f"Starting Pose Ground Truth: {min_point[:3]}")
+print(f"Flight Distance: {flight_distance}m")
 
-pos = graph.dict[randomkey].pos
-xpos = str(pos[0])
-ypos =str(pos[1])
-zpos = str(pos[2])
+#make pkl for scan match
+print(f"Creating landings.pkl", end=" ")
+with open("landings.pkl", "wb") as file:
+  pickle.dump(legal_points, file)
+lndpkl = curDir + "/landings.pkl"
+shutil.move(lndpkl,assetsDir)
 print("-- Done")
 
 #create world file
@@ -429,6 +472,5 @@ make_points(stl_file, model_name,size,flag)
 pcd_fil = curDir + (f"/{model_name}"+".pcd")
 shutil.move(pcd_fil,assetsDir)
 stoptime = time.time()
-print("Done")
 
 print(f"All assets built: {int(stoptime)-int(starttime)} secs")
