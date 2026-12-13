@@ -7,11 +7,11 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 
 def generate_launch_description():
-    pkg_name = 'kpack'
+    pkg_name = 'kpack3'
     pkg_share = get_package_share_directory(pkg_name)
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
-    world_path = os.path.join(pkg_share, 'worlds', 'kmap_world.sdf')
+    world_path = os.path.join(pkg_share, 'worlds', 'kmap3_world.sdf')
     models_path = os.path.join(pkg_share, 'models')
 
     # Add your package's models directory so Gazebo finds model:// URIs

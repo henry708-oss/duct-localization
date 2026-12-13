@@ -70,7 +70,7 @@ class GoalPoseNode(Node):
 def main(args=None):
     rclpy.init(args=args)
 
-    goal_pose = GoalPoseNode("kmap")
+    goal_pose = GoalPoseNode("kmap2")
 
     rclpy.spin(goal_pose)
 

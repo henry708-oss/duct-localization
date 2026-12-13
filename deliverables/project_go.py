@@ -272,6 +272,7 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
     name="gz::sim::systems::NavSat">
   </plugin>
 
+  </include>
   <!-- Sets the world origin (0,0,0) to a real-world latitude/longitude -->
   <spherical_coordinates>
     <surface_model>EARTH_WGS84</surface_model>
@@ -281,8 +282,6 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
     <elevation>260.0</elevation>
     <heading_deg>0</heading_deg>
   </spherical_coordinates>
-
-    </include>
 
   </world>
 </sdf>

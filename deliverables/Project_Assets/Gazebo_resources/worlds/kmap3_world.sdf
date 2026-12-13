@@ -48,14 +48,14 @@
     </model>
 
     <include>
-        <uri>model://kmap</uri>
-        <name>kmap</name>
+        <uri>model://kmap3</uri>
+        <name>kmap3</name>
         <pose>0 0 0 0 0 0</pose>
     </include>
 
     <include>
       <uri>model:///home/henry708/duct-localization/deliverables/X3</uri>
-      <pose>54 22 60 0 0 0</pose>
+      <pose>38 4 4 0 0 0</pose>
       <plugin
     filename="gz-sim-multicopter-control-system"
     name="gz::sim::systems::MulticopterVelocityControl">
@@ -186,7 +186,22 @@
     <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
     <motorType>velocity</motorType>
   </plugin>
-    </include>
 
+  <plugin
+    filename="gz-sim-navsat-system"
+    name="gz::sim::systems::NavSat">
+  </plugin>
+  </include>
+
+  <!-- Sets the world origin (0,0,0) to a real-world latitude/longitude -->
+  <spherical_coordinates>
+    <surface_model>EARTH_WGS84</surface_model>
+    <world_frame_orientation>ENU</world_frame_orientation>
+    <latitude_deg>44.9778</latitude_deg>
+    <longitude_deg>-93.2650</longitude_deg>
+    <elevation>260.0</elevation>
+    <heading_deg>0</heading_deg>
+  </spherical_coordinates>
+  
   </world>
 </sdf>
