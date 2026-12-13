@@ -54,7 +54,7 @@
     </include>
 
     <include>
-      <uri>model:///home/henry708/duct-localization/deliverables/X3</uri>
+      <uri>model:///home/piand002/CSCI4551Project/duct-localization/deliverables/X3</uri>
       <pose>35 13 4 0 0 0</pose>
       <plugin
     filename="gz-sim-multicopter-control-system"

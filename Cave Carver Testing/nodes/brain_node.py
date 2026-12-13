@@ -30,8 +30,8 @@ class Brain(Node):
 
         #publishes "diffX,diffY,diffZ"
         self.drive = self.create_publisher(
-            #args1
-            #args2,
+            String,
+            '/believed_pose',
             10
         )
 
@@ -46,7 +46,7 @@ class Brain(Node):
         self.found = self.create_subscriber(
             #localizer args 2
         )
-
+        
         self.goal = self.create_subscriber(
             #goal_pose args
             self.goal_callback,
