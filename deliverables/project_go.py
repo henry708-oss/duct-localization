@@ -177,7 +177,7 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
   </plugin>
 
   <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
-    <render_engine>ogre2</render_engine>
+    <render_engine>ogre</render_engine>
   </plugin>
 
   <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"></plugin>
@@ -266,6 +266,22 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
     <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
     <motorType>velocity</motorType>
   </plugin>
+
+  <plugin
+    filename="gz-sim-navsat-system"
+    name="gz::sim::systems::NavSat">
+  </plugin>
+
+  <!-- Sets the world origin (0,0,0) to a real-world latitude/longitude -->
+  <spherical_coordinates>
+    <surface_model>EARTH_WGS84</surface_model>
+    <world_frame_orientation>ENU</world_frame_orientation>
+    <latitude_deg>44.9778</latitude_deg>
+    <longitude_deg>-93.2650</longitude_deg>
+    <elevation>260.0</elevation>
+    <heading_deg>0</heading_deg>
+  </spherical_coordinates>
+
     </include>
 
   </world>
@@ -402,52 +418,54 @@ print("-- Done")
 
 print("Doing distance work")
 
-pose_init = False
-while not pose_init:
-  flight_distance = random.randint(150,250)
-  #All legal points from starting box of "-10,-10,1" lie at x+y+abs(z-1)= DIST-20 are solutions, where x,y,z must be positive and z>1. Upper bounds of MAPSIZE
-  #Generate all possile points
-  #Adapted to general form from a Gemini walkthrough of "Find all points in 1st octanct at taxicab distance 150 from point -10,-10,1"
-  points_at_dist  = [
-      (x, y, z)
-      for x in range(1, size)
-      for y in range(1, size)
-      if 2 <= (z:=flight_distance - x - y) <= size-1
-  ]
+# pose_init = False
+# while not pose_init:
+#   flight_distance = random.randint(150,250)
+#   #All legal points from starting box of "-10,-10,1" lie at x+y+abs(z-1)= DIST-20 are solutions, where x,y,z must be positive and z>1. Upper bounds of MAPSIZE
+#   #Generate all possile points
+#   #Adapted to general form from a Gemini walkthrough of "Find all points in 1st octanct at taxicab distance 150 from point -10,-10,1"
+#   points_at_dist  = [
+#       (x, y, z)
+#       for x in range(1, size)
+#       for y in range(1, size)
+#       if 2 <= (z:=flight_distance - x - y) <= size-1
+#   ]
 
-  legal_points = []
-  for point in points_at_dist:
-      if matrix[point[0],point[1],point[2]] == 1:
-          legal_points.append(point)
+#   legal_points = []
+#   for point in points_at_dist:
+#       if matrix[point[0],point[1],point[2]] == 1:
+#           legal_points.append(point)
 
-  num_points = len(legal_points)
-  if num_points > 0:
-      pose_init = True
-print(f"Choosing from {num_points} valid starting locations")
+#   num_points = len(legal_points)
+#   if num_points > 0:
+#       pose_init = True
+# print(f"Choosing from {num_points} valid starting locations")
 
-starting_point = legal_points[random.randint(0,num_points)]
-min_point = []
-min_score = math.inf
-for node in graph.dict.values():
-    score = math.dist(starting_point, node.pos[:3])
-    if score < min_score:
-        min_score = score
-        min_point = copy.deepcopy(node.pos)
-        
+# starting_point = legal_points[random.randint(0,num_points)]
+# min_point = []
+# min_score = math.inf
+# for node in graph.dict.values():
+#     score = math.dist(starting_point, node.pos[:3])
+#     if score < min_score:
+#         min_score = score
+#         min_point = copy.deepcopy(node.pos)
+
 #this will be ground truth of the drone's initial pose
-xpos = str(min_point[0])
-ypos = str(min_point[1])
-zpos = str(min_point[2])
-print(f"Starting Pose Ground Truth: {min_point[:3]}")
-print(f"Flight Distance: {flight_distance}m")
+randomkey = random.choice(list(graph.dict.keys()))
+pos = graph.dict[randomkey].pos
+xpos = str(pos[0])
+ypos = str(pos[1])
+zpos = str(pos[2])
+print(f"Starting Pose Ground Truth: {pos[:3]}")
+#print(f"Flight Distance: {flight_distance}m")
 
 #make pkl for scan match
-print(f"Creating landings.pkl", end=" ")
-with open("landings.pkl", "wb") as file:
-  pickle.dump(legal_points, file)
-lndpkl = curDir + "/landings.pkl"
-shutil.move(lndpkl,assetsDir)
-print("-- Done")
+# print(f"Creating landings.pkl", end=" ")
+# with open("landings.pkl", "wb") as file:
+#   pickle.dump(legal_points, file)
+# lndpkl = curDir + "/landings.pkl"
+# shutil.move(lndpkl,assetsDir)
+# print("-- Done")
 
 #create world file
 print(f"Creating {model_name}_world.sdf", end= " ")
