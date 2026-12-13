@@ -1,6 +1,10 @@
 import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import LaserScan
+from rclpy.qos import qos_profile_sensor_data
+from std_msgs.msg import String, Bool
+from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py import point_cloud2
+import numpy as np
 # from geometry_msgs.msg import Twist # built in lidar from gazebo text lidar from the drone
 # figure out the message 
 # Implemented by Paul Rotsen Piandong
@@ -22,28 +26,46 @@ class obstacle_avoidance(Node):
     def __init__(self):
         super().__init__('object_avoidance_node')
         
-        self.subscription = self.create_subscription(LaserScan, 'scan',
-        self.lidar_callback, 10)
+        self.subscription = self.create_subscription(PointCloud2, 
+            '/X3/lidar/points',
+        self.lidar_callback, qos_profile_sensor_data)
         self.pub = self.create_publisher(
             Bool, 
-            'safe', 
-            10) # from MRS_msgs, needed by MRS_UAV
-        self.safe_distance = 0.10
+            '/safe', 
+            10)
+        self.safe_distance = 0.15 # in meters
         self.clear = True
         self.timer = self.create_timer(0.05, self.timer_callback)
 
 
     def lidar_callback(self, msg):
-        ranges = msg.ranges
-        min_distance = min(ranges)
+
+        points = point_cloud2.read_points_numpy(
+            msg, field_names=("x", "y", "z"), skip_nans=True
+        )
+
+        clean_points = points[np.isfinite(points).all(axis=1)]
+
+        squared_distances = np.sum(clean_points**2, axis=1)
+
+        squared_distances = squared_distances[squared_distances > 0.2]
+
         
-        if min_disance < self.safe_distance:
+        min_distance = np.sqrt(np.min(squared_distances))
+
+        
+
+        if min_distance < self.safe_distance:
             # Obstacle detected
             self.clear = False
             # ....
 
+        self.get_logger().info(f'Closest point distance: {min_distance:.3f} m')
+
     def timer_callback(self):
-        self.pub.publish(self.clear)
+        safe_msg = Bool()
+        safe_msg.data = self.clear
+        self.pub.publish(safe_msg)
     
 
 def main(args=None):

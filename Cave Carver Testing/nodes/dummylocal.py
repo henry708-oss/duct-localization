@@ -10,19 +10,19 @@ class DummyNode(Node):
         self.timer = self.create_timer(0.5, self.timer_callback) #.5sec timer
         self.msg = PoseWithCovarianceStamped()
         self.msg.pose.pose.position.x = 54.0
-        self.msg.pose.pose.position.z = 22.0
-        self.msg.pose.pose.position.x = 60.0
+        self.msg.pose.pose.position.y = 22.0
+        self.msg.pose.pose.position.z = 60.0
         #Publishers
 
         self.pub = self.create_publisher(
             PoseWithCovarianceStamped, 
-            "/pcl_pose", 
+            'pcl_pose',
             10)
 
         self.timer = self.create_timer(0.5, self.timer_callback)
 
-    def timer_callback(self, msg):
-        self.pub.publish(msg)
+    def timer_callback(self):
+        self.pub.publish(self.msg)
 
 def main(args=None):
     rclpy.init(args=args)
