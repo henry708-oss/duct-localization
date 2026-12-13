@@ -356,8 +356,9 @@
       <child>X3/camera_link</child>
     </joint>
     <link name='X3/camera_link'>
-      <pose>0.10 0 0.065 0 0 0</pose>
-
+      <pose>0 0 0.05 0 0 3.14159</pose>
+      <!--<pose>-0.10 0 0.065 0 0 3.14159</pose>-->
+      <!--<pose>0 0 0.05 0 0 0</pose> inside the drone-->
       <inertial>
         <mass>0.01</mass>
         <inertia>
@@ -370,7 +371,7 @@
       <visual name="camera_visual">
         <geometry>
           <box>
-            <size>0.1 0.03 0.03</size>
+            <size>0.01 0.01 0.01</size>
           </box>
         </geometry>
         <material>
