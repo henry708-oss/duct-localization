@@ -351,20 +351,61 @@
       </axis>
     </joint>
 
-      <joint name="camera_joint" type="fixed">
+    <joint name="camera_joint" type="fixed">
       <parent>X3/base_link</parent>
       <child>X3/camera_link</child>
     </joint>
     <link name='X3/camera_link'>
-      <pose>0.20 0 0.03 0 0 0</pose>
-      <!-- ... keep the rest of X3/camera_link unchanged ... -->
+      <pose>0.10 0 0.065 0 0 0</pose>
+
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+        <ixx>0.0001</ixx>
+        <iyy>0.0001</iyy>
+        <izz>0.0001</izz>
+        </inertia>
+      </inertial>
+
+      <visual name="camera_visual">
+        <geometry>
+          <box>
+            <size>0.1 0.03 0.03</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0 0 1</ambient>
+          <diffuse>1 0 0 1</diffuse>
+        </material>
+      </visual>
+
+      <sensor name="camera" type="camera">
+        <pose>0.055 0 0 0 0 0</pose>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <update_rate>10</update_rate>
+        <topic>/X3/camera/image</topic> <!--here-->
+
+        <camera>
+          <horizontal_fov>1.089</horizontal_fov>
+          <image>
+            <format>R8G8B8</format>
+            <width>640</width>
+            <height>480</height>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+        </camera>
+      </sensor>
     </link>
     <joint name="camera_optical_joint" type="fixed">
       <parent>X3/camera_link</parent>
       <child>X3/camera_link_optical</child>
     </joint>
     <link name="X3/camera_link_optical">
-      <pose>0.20 0 0.03 -1.5708 0 -1.5708</pose>
+      <pose>0.155 0 0.065 -1.5708 0 -1.5708</pose>
     </link>
   </model>
 </sdf>

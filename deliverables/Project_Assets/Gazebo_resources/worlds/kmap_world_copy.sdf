@@ -54,7 +54,7 @@
     </include>
 
     <include>
-      <uri>file:///home/piand002/CSCI4551Project/duct-localization/deliverables/X3/model_copy.sdf</uri>
+      <uri>model://X3/model_backup.sdf</uri>
       <name>X3</name>
       <pose>35 13 4 0 0 0</pose>
       <plugin
