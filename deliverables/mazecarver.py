@@ -396,38 +396,27 @@ def _ClearFloatingBlocks(matrix):
 # clears the centerline of the maze
 # Iterates through bore poses and guarantees that all 
 # blocks on axis bearing are clear
-def _CleanBore(matrix, poseStack:list, mode):
-    while poseStack:
-        pose = poseStack.pop()
+def _CleanBore(matrix, poseQ:list, mode):
+    print("")
+    while poseQ:
+        pose = poseQ.pop(0)
         match pose[3]:
-            case 1|2:
+            case 1:
                 matrix[pose[0],pose[1],pose[2]] = mode
                 matrix[pose[0]-1,pose[1],pose[2]] = mode
                 matrix[pose[0]+1,pose[1],pose[2]] = mode
-            case 3|4:
+            case 2:
+                pass
+            case 3:
                 matrix[pose[0],pose[1],pose[2]] = mode
                 matrix[pose[0],pose[1]-1,pose[2]] = mode
                 matrix[pose[0],pose[1]+1,pose[2]] = mode
-            case 5|6:
+            case 4:
+                pass
+            case 5:
                 matrix[pose[0],pose[1],pose[2]] = mode
                 matrix[pose[0],pose[1],pose[2]-1] = mode
-                matrix[pose[0],pose[1],pose[2]+1] = mode
-        # This second match catches blocks on the centerline
-        # caused by a pivot
-        if poseStack and pose[3] != poseStack[-1][3]:
-            match poseStack[-1][3]:
-                case 1|2:
-                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
-                    matrix[poseStack[-1][0]-1,poseStack[-1][1],poseStack[-1][2]] = mode
-                    matrix[poseStack[-1][0]+1,poseStack[-1][1],poseStack[-1][2]] = mode
-                case 3|4:
-                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
-                    matrix[poseStack[-1][0],poseStack[-1][1]-1,poseStack[-1][2]] = mode
-                    matrix[poseStack[-1][0],poseStack[-1][1]+1,poseStack[-1][2]] = mode
-                case 5|6:
-                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]] = mode
-                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]-1] = mode
-                    matrix[poseStack[-1][0],poseStack[-1][1],poseStack[-1][2]+1] = mode
+                matrix[pose[0],pose[1],pose[2]+1] = mode 
 
 
 #----- CARVE -----
@@ -487,13 +476,13 @@ def Carve(matrix, mode:int):
     running = True
     canTurn = False
     iters = math.floor(min(shape)**1.65)#based on visuals, this ratio seems good.
-    poseStack = []
+    poseQ = []
     while(running):
         #keeps track of old position to in order to leave the base code as untouched as possible
         #If a turn happens will take old position and leave a node there since that is the
         #actual intersection point
         old_pos = cur_pos.copy()
-        poseStack.append(cur_pos.copy())#a stack of all seen poses. Used for CleanBore in final steps
+        poseQ.append(cur_pos.copy())#a queue of all seen poses. Used for CleanBore in final steps
         dirtyBore = []
         dirtBias = random.randint(0,2)# 33% chance to leave at least 1 block uncut
         match dirtBias:
@@ -558,7 +547,7 @@ def Carve(matrix, mode:int):
         if iters < 0: 
             running = False
     #cleanup on the tunnels
-    _CleanBore(matrix, poseStack, mode)
+    _CleanBore(matrix, poseQ, mode)
     _ClearFloatingBlocks(matrix)
     return matrix, maze_graph, set_pos
 

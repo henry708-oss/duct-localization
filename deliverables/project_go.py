@@ -415,8 +415,7 @@ shutil.move(sdf_file, modelDir)
 shutil.copytree(drone_path,simModDir+"/X3", dirs_exist_ok=True)
 print("-- Done")
 
-print("Doing distance work")
-
+#print("Doing distance work")
 # pose_init = False
 # while not pose_init:
 #   flight_distance = random.randint(150,250)
