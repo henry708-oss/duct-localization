@@ -397,27 +397,33 @@ def _ClearFloatingBlocks(matrix):
 # Iterates through bore poses and guarantees that all 
 # blocks on axis bearing are clear
 def _CleanBore(matrix, poseQ:list, mode):
-    print("")
+    
     while poseQ:
-        pose = poseQ.pop(0)
-        match pose[3]:
-            case 1:
-                matrix[pose[0],pose[1],pose[2]] = mode
-                matrix[pose[0]-1,pose[1],pose[2]] = mode
-                matrix[pose[0]+1,pose[1],pose[2]] = mode
-            case 2:
-                pass
-            case 3:
-                matrix[pose[0],pose[1],pose[2]] = mode
-                matrix[pose[0],pose[1]-1,pose[2]] = mode
-                matrix[pose[0],pose[1]+1,pose[2]] = mode
-            case 4:
-                pass
-            case 5:
-                matrix[pose[0],pose[1],pose[2]] = mode
-                matrix[pose[0],pose[1],pose[2]-1] = mode
-                matrix[pose[0],pose[1],pose[2]+1] = mode 
+        pose1 = poseQ.pop(0)
+        if poseQ:
+            next_pose = poseQ[0]
+        else: 
+            return#end of queue
 
+        match next_pose[3]:
+            case 1: #posx
+                matrix[pose1[0]+1,pose1[1],pose1[2]] = mode
+                matrix[pose1[0]+2,pose1[1],pose1[2]] = mode
+            case 2: #negx
+                matrix[pose1[0]-1,pose1[1],pose1[2]] = mode
+                matrix[pose1[0]-2,pose1[1],pose1[2]] = mode
+            case 3: #posy
+                matrix[pose1[0],pose1[1]+1,pose1[2]] = mode
+                matrix[pose1[0],pose1[1]+2,pose1[2]] = mode
+            case 4: #negy
+                matrix[pose1[0],pose1[1]-1,pose1[2]] = mode
+                matrix[pose1[0],pose1[1]-2,pose1[2]] = mode
+            case 5: #posz
+                matrix[pose1[0],pose1[1],pose1[2]+1] = mode
+                matrix[pose1[0],pose1[1],pose1[2]+2] = mode
+            case 6: #negz
+                matrix[pose1[0],pose1[1],pose1[2]-1] = mode
+                matrix[pose1[0],pose1[1],pose1[2]-2] = mode
 
 #----- CARVE -----
 #The main carver function called from main. 
@@ -476,6 +482,8 @@ def Carve(matrix, mode:int):
     running = True
     canTurn = False
     iters = math.floor(min(shape)**1.65)#based on visuals, this ratio seems good.
+    if (iters % 2) != 0: #guarantees an even number of iterations for cleanBore logic. 
+        iters+=1
     poseQ = []
     while(running):
         #keeps track of old position to in order to leave the base code as untouched as possible
@@ -484,9 +492,9 @@ def Carve(matrix, mode:int):
         old_pos = cur_pos.copy()
         poseQ.append(cur_pos.copy())#a queue of all seen poses. Used for CleanBore in final steps
         dirtyBore = []
-        dirtBias = random.randint(0,2)# 33% chance to leave at least 1 block uncut
+        dirtBias = random.randint(0,1)# 50% chance to leave at least 1 block uncut
         match dirtBias:
-            case 2:
+            case 1:
                 for i in range(5):#this value might need some tuning
                     dirtyBlock = random.randint(1,8)
                     if dirtyBlock not in dirtyBore:
