@@ -379,7 +379,7 @@
           <diffuse>1 0 0 1</diffuse>
         </material>
       </visual>
-
+      <!-- RGB-->
       <sensor name="camera" type="camera">
         <pose>0.055 0 0 0 0 0</pose>
         <always_on>true</always_on>
@@ -401,12 +401,9 @@
         </camera>
       </sensor>
     </link>
-    <joint name="camera_optical_joint" type="fixed">
-      <parent>X3/camera_link</parent>
-      <child>X3/camera_link_optical</child>
-    </joint>
-    <link name="X3/camera_link_optical">
+    <!-- Camera Optical-->
+    <frame name="X3/camera_link_optical" attached_to="X3/camera_link">
       <pose>0.155 0 0.065 -1.5708 0 -1.5708</pose>
-    </link>
+    </frame>
   </model>
 </sdf>

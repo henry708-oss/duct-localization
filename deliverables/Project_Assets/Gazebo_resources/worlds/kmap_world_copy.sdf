@@ -96,7 +96,7 @@
       </rotor>
     </rotorConfiguration>
   </plugin>
-
+  <!-- Camera Sensor plugin-->
   <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
     <render_engine>ogre2</render_engine>
   </plugin>
