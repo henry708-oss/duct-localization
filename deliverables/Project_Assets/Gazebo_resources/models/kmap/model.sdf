@@ -33,7 +33,7 @@
                 </geometry>
                 <material>
                     <ambient>0.2 0.4 0.8 1.0</ambient>
-                    <diffuse>0.2 0.4 0.8 0.5</diffuse>
+                    <diffuse>0.2 0.4 0.8 0.9</diffuse>
                     <specular>0.1 0.1 0.1 1.0</specular>
                 </material>
             </visual>
