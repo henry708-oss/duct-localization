@@ -43,27 +43,51 @@ class obstacle_avoidance(Node):
         points = point_cloud2.read_points_numpy(
             msg, field_names=("x", "y", "z"), skip_nans=True
         )
-
         clean_points = points[np.isfinite(points).all(axis=1)]
-
+        # Squared distances of the lidar points
         squared_distances = np.sum(clean_points**2, axis=1)
 
-        squared_distances = squared_distances[squared_distances > 0.2]
-
-        
+        # Filter lidar points within 5cm
+        clean_points = clean_points[squared_distances > 0.05**2]
+        squared_distances = squared_distances[squared_distances > 0.05**2]
         min_distance = np.sqrt(np.min(squared_distances))
-        distances = {
-            "forward": 0.5,
-            "left": 0.8,
-            "right": 3.5,
-            "backward": 2.0,
-            "up": 0.7,
-            "down": 1.5
-        }
-        #Obstacle detected
+        # distances = {
+        #     "forward": 0.5,
+        #     "left": 0.8,
+        #     "right": 3.5,
+        #     "backward": 2.0,
+        #     "up": 0.7,
+        #     "down": 1.5
+        # }
+        distances = {}
+        # Determine the closest obstacle
+        for x, y, z in clean_points:
+            distance = np.sqrt(x**2 + y**2 + z**2)
+            axis = max(abs(x), abs(y), abs(z))
+
+            if axis == abs(x):
+                if x > 0:
+                    direction = "forward"
+                else:
+                    direction = "backward"
+            elif axis == abs(y):
+                if y > 0:
+                    direction = "left"
+                else:
+                    direction = "right"
+            else:
+                if z > 0:
+                    direction = "up" 
+                else:
+                    direction = "down"
+            # Store the distance to the closest obstacle in each direction
+            distances[direction] = min(
+                distances.get(direction, float("inf")), distance
+            )
+        # Obstacle detected
         if min_distance < self.safe_distance:
                 self.clear = False
-                # Just get the maximum value in the library
+                # Just get the maximum value in the library for the greatest clearance
                 best_direction = max(distances, key=distances.get)
                 
                 # The best direction could be lower than the safe distance so we have to check
