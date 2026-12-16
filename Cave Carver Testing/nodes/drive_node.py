@@ -24,7 +24,7 @@ class DriveNode(Node):
         #Publishers
         self.pub = self.create_publisher(
             Twist, 
-            "X3/cmd_vel", 
+            "/X3/cmd_vel", 
             10) 
         
         # TODO Subscriptions

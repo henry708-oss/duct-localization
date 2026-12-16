@@ -19,6 +19,9 @@ from rclpy.node import Node
 
 from std_msgs.msg import String
 
+def get_valid(drone_pos, start_pos):
+    cx = round((drone_pos[0] - start_pos[0]) / 3)
+
 
 class GoalPoseNode(Node):
 

@@ -15,7 +15,9 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 from geometry_msgs.msg import PoseWithCovarianceStamped
-from sensor_msgs.msg import Imu
+from sensor_msgs.msg import Imu, PointCloud2
+from sensor_msgs_py import point_cloud2
+import open3d
     #Form:
     #msg.position. =x,y,z as FLOAT64
     #msg.oriention = rotation stuff(Probably not needed for us)
@@ -55,6 +57,13 @@ class Brain(Node):
             PoseWithCovarianceStamped,
             '/pcl_pose', #the topic rasaski's localizer uses
             self.local_callback,
+            10
+        )
+
+        self.floor = self.create_subscription(
+            PointCloud2,
+            '/X3/floor_distance/points',
+            self.floor_callback,
             10
         )
 
@@ -131,7 +140,32 @@ class Brain(Node):
             else:
                 direction = 0.5
             self.diff = "0.0,0.0,"+str(direction) 
-               
+
+    def floor_callback(self, msg):
+        pts = point_cloud2.read_points_numpy(
+            msg, field_names=('x', 'y', 'z'), skip_nans=True
+        )
+        if len(pts) <= 3:
+            return
+
+        pcd = open3d.geometry.PointCloud()
+        pcd.points = open3d.utility.Vector3dVector(pts)
+        
+        plane_model, inliers = pcd.segment_plane(
+            distance_threshold=0.03,
+            ransac_n=3,
+            num_iterations=100
+        )
+        a, b, c, d = plane_model
+
+        if np.mean(xyz[inliers, 2]) < 0 and c < 0:
+            a, b, c, d = -a, -b, -c, -d
+        elif np.mean(xyz[inliers, 2]) > 0 and c > 0:
+            a, b, c, d = -a, -b, -c, -d
+
+        floor_distance = abs(c * (-0.08) + d) / np.sqrt(a**2 + b**2 + c**2)
+        self.get_logger().info(f'Distance to floor: {floor_distance:.3f} m')
+
     #----- EVENT LOOP -----
     def timer_callback(self):
         self.get_logger().info(f"GoalPose: {self.goal}, Believed Pose: {self.potens_pose}, Diff: {self.diff}")
