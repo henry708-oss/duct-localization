@@ -37,7 +37,7 @@ class Node:
                 new_edge.next.nodes[4] = Edge(self, new_edge.distance)
 
 def getPositionString(coord_list):
-    return str(coord_list[0]) + str(coord_list[1]) + str(coord_list[2])
+    return str(coord_list[0]) + ',' + str(coord_list[1]) + ',' + str(coord_list[2])
 
 def getDistance(bearing, initial, end):
     match bearing:

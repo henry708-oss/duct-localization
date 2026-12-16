@@ -37,7 +37,7 @@ class Node:
                 new_edge.next.nodes[4] = Edge(self, new_edge.distance)
 
 def getPositionString(coord_list):
-    return str(coord_list[0]) + str(coord_list[1]) + str(coord_list[2])
+    return str(coord_list[0]) + ',' + str(coord_list[1]) + ',' + str(coord_list[2])
 
 def getDistance(bearing, initial, end):
     match bearing:
@@ -87,42 +87,51 @@ def pathfind(graph, source):
     for coord in graph.dict:
         node = graph.dict[coord]
         if node is source:
-            current = [node, 0, False, None]
-            distances[coord] = current
+            distances[coord] = [node, 0, False, None]
         else:
-            # node, distance, visited?, predecessor
-            distances[coord] = [node, -1, False, None]
-    while current != None:
+            # node, distance, visited, predecessor
+            distances[coord] = [node, math.inf, False, None]
+
+    for i in range(len(graph.dict)):
+        min_dist = math.inf
+        current = None
+        for coord in distances:
+            temp = distances[coord]
+            if (not temp[2]) and (temp[1] < min_dist):
+                min_dist = temp[1]
+                current = temp
+        
+        if not current:
+            break
+        
         current[2] = True
 
         for i in range(6):
-            neighbor = distances[getPositionString(current[0].nodes[i].next.pos)]
-            if neighbor != None and (not neighbor[2]):
-                distance = current[1] + current[0].nodes[i].distance
-                if neighbor[1] == -1 or neighbor[1] > distance:
-                    neighbor[1] = distance
-                    neighbor[3] = getPositionString(current[0].pos)
-
-        min_dist = math.inf()
-        for coord in distances:
-            next_node = distances[coord]
-            if next_node[1] < min_dist and (not next_node[2]):
-                min_dist = distances[coord][1]
-                current = next_node
+            temp = current[0].nodes[i]
+            if (temp):
+                neighbor = distances[getPositionString(temp.next.pos)]
+                if neighbor != None and (not neighbor[2]):
+                    distance = current[1] + current[0].nodes[i].distance
+                    if neighbor[1] == -1 or neighbor[1] > distance:
+                        neighbor[1] = distance
+                        neighbor[3] = getPositionString(current[0].pos)
 
     return distances
 
 def get_path(graph, distances, start, end):
     path = []
     cur_node = end
-    while node != None:
+    while cur_node != None:
         path.insert(0, cur_node)
-        cur_node = graph.dict[(distances[getPositionString(cur_node.pos())])[3]]
+        print(cur_node.pos)
+        print(distances[getPositionString(cur_node.pos)])
+        cur_node = graph.dict[(distances[getPositionString(cur_node.pos)])[3]]
         if cur_node is start:
             path.insert(0, start)
             break
     return path
     
 
+        
         
 

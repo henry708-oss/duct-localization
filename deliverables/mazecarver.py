@@ -467,9 +467,9 @@ def Carve(matrix, mode:int):
     
     #add node following the short path from entrace, only instance where a node thats
     #not necessarily an intersection is created
-
+    
     new = g.Node(cur_pos.copy())
-
+    maze_graph.dict[g.getPositionString(cur_pos)] = new
 
     #maybe this is clunky, but adds new node to the node youre departing from and node you're 
     #approaching seperately 

@@ -49,7 +49,7 @@ class GoalPoseNode(Node):
                 believed = [int(data[1]), int(data[2]), int(data[3])]
                 print("the drone thinks it is at:", data[1] + data[2] + data[3])
                 if self.path == None:
-                    self.path = g.get_path(self.graph, self.distances, self.graph.start, self.graph.dict[data[1] + data[2] + data[3]])
+                    self.path = g.get_path(self.graph, self.distances, self.graph.start, self.graph.dict[data[1] + "," + data[2] + "," + data[3]])
                     self.next = (self.path.pop()).pos[:3]
                 
                 if believed == self.next:

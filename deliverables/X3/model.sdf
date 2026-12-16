@@ -90,7 +90,6 @@
         <topic>/X3/floor_distance</topic>
         <update_rate>30</update_rate>
         <always_on>true</always_on>
-        <visualize>true</visualize>
         <lidar>
           <scan>
             <horizontal>
