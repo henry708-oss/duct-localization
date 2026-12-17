@@ -302,7 +302,7 @@ def make_points(stl_file_path,model_name,model_size,flag):
     if flag:
       o3d.visualization.draw_geometries([pcd])
 
-def make_launch(model_name:str, package_name: str):
+def make_launch(model_name:str):
     return f"""
 import os
 from ament_index_python.packages import get_package_share_directory
@@ -312,7 +312,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 
 def generate_launch_description():
-    pkg_name = '{package_name}'
+    pkg_name = 'vent_escape'
     pkg_share = get_package_share_directory(pkg_name)
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
@@ -344,19 +344,18 @@ def generate_launch_description():
 #Error check on CL Args        
 if (len(sys.argv)<4):
   print("Error: Bad Args")
-  print("Usage: python3 project_go.py mapsize model_name package_name")
-  print("EG: python3 project_go.py 80 myModel mypackage")
+  print("Usage: python3 project_go.py mapsize model_name")
+  print("EG: python3 project_go.py 80 myModel")
   print("Optional args: -s to display pcd")
-  print("EG: python3 project_go.py 80 myModel mypackage -s")
+  print("EG: python3 project_go.py 80 myModel -s")
   sys.exit(1)
 
 #init variables
 starttime = time.time()
 model_name = sys.argv[2]
-package_name = sys.argv[3]
 flag = False
-if len(sys.argv) == 5:
-    if sys.argv[4] == "-s":
+if len(sys.argv) == 4:
+    if sys.argv[3] == "-s":
         flag = True
 curDir = str(pathlib.Path.cwd()) #get working Dir
 

@@ -36,32 +36,18 @@ def generate_launch_description():
                    '/X3/enable@std_msgs/msg/Bool]gz.msgs.Boolean',
                    '/X3/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
                    '/X3/navsat@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat',
-                   '/X3/floor_distance/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'
                    ],
         output='screen'
     )
 
     #NODES
-    brain = Node(
-        package=pkg_name,
-        executable='EDIT-ME: Node.py name',
+    covar = Node(
+        package = pkg_name,
+        executable= 'EDIT-ME: Node.py name',
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
-
-    goal_pose = Node(
-        package=pkg_name,
-        executable='EDIT-ME: Node.py name',
-        name = "EDIT-ME: NAME",
-        parameters=[{'use_sim_time': True}]
-    )
-    drive = Node(
-        package=pkg_name,
-        executable='EDIT-ME: Node.py name',
-        name = "EDIT-ME: NAME",
-        parameters=[{'use_sim_time': True}]
-    )
-    obstacle_avoidance = Node(
+    pcl_gate = Node(
         package=pkg_name,
         executable='EDIT-ME: Node.py name',
         name = "EDIT-ME: NAME",
@@ -73,34 +59,60 @@ def generate_launch_description():
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
-    nav_sat_transform = Node(
+    ekf_local= Node(
         package=pkg_name,
         executable='EDIT-ME: Node.py name',
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
-    ekfLocal = Node(
+    ekf_global= Node(
         package=pkg_name,
         executable='EDIT-ME: Node.py name',
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
-    ekfGlobal = Node(
+    navsat= Node(
         package=pkg_name,
         executable='EDIT-ME: Node.py name',
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
-
-
-
+    brain = Node(
+        package=pkg_name,
+        executable='EDIT-ME: Node.py name',
+        name = "EDIT-ME: NAME",
+        parameters=[{'use_sim_time': True}]
+    )
+    goal_pose = Node(
+        package=pkg_name,
+        executable='EDIT-ME: Node.py name',
+        name = "EDIT-ME: NAME",
+        parameters=[{'use_sim_time': True}]
+    )
+    # LIDAR HAS TO GO HERE?
+    init_p = Node(
+        package=pkg_name,
+        executable='EDIT-ME: Node.py name',
+        name = "EDIT-ME: NAME",
+        parameters=[{'use_sim_time': True}]
+    )
+    # obstacle_avoidance = Node(
+    #     package=pkg_name,
+    #     executable='EDIT-ME: Node.py name',
+    #     name = "EDIT-ME: NAME",
+    #     parameters=[{'use_sim_time': True}]
+    # )
+    
     return LaunchDescription([
         set_gz_resource_path,
         gazebo,
         bridge,
-        #NODE,
-        #NODE,
-        #NODE etc
+        covar,
+        pcl_gate,
+        cmd_vel_odom,
+        ekf_local,
+        ekf_global,
+        navsat,
     ])
 
 

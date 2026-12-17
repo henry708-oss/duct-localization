@@ -18,5 +18,5 @@ class BaromZ(Node):
         current_p = msg.fluid_pressure
         z_pos = 44330.0 * (1.0 - (current_p / self.p0) ** (1.0 / 5.255))
         self.pose.pose.pose.position.z = z_pos
-        self.pose.pose.covariance(14) = 1
+        self.pose.pose.covariance[14] = 1
         self.broadcast.publish(self.pose)
