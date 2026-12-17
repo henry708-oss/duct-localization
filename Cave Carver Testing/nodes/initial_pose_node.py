@@ -10,16 +10,25 @@ class InitialPoseNode(Node):
 
         self.gps_estimate_sub = self.create_subscription(Odometry, "/odometry/gps", self.pose_callback, 10)
         self.initial_pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
+        self.altitude_sub = self.create_subscription(PoseWithCovarianceStamped,'/X3/altitude', self.altitude_callback,10)
 
         self.frame_id = "map"
         self.pose_guess = PoseWithCovarianceStamped()
         self.pose_guess.header.frame_id = self.frame_id
         self.published = False
+        self.altitude_received = False
+
+        self.cov = [0.0] * 36
+        self.cov[0] = 25.0
+        self.cov[7] = 25.0
+        self.cov[21] = 9999.0
+        self.cov[28] = 9999.0
+        self.cov[35] = 0.0685
 
         
 
     def pose_callback(self, msg):
-        if not self.published:
+        if self.altitude_received and not self.published:
             self.pose_guess.header.stamp = msg.header.stamp
             self.pose_guess.pose.pose = msg.pose.pose
             print(self.pose_guess.pose.pose.position)
@@ -27,21 +36,17 @@ class InitialPoseNode(Node):
                 self.pose_guess.pose.pose.position.x = 3.0
             if self.pose_guess.pose.pose.position.y <= 4.0:
                 self.pose_guess.pose.pose.position.y = 4.0
-            if self.pose_guess.pose.pose.position.z <= 3.0:
-                self.pose_guess.pose.pose.position.z = 4.0
             
-            cov = [0.0] * 36
-            cov[0] = 9.0
-            cov[7] = 9.0
-            cov[14] = 9.0
-            cov[21] = 9999.0
-            cov[28] = 9999.0
-            cov[35] = 0.0685
-            self.pose_guess.pose.covariance = cov
+            self.pose_guess.pose.covariance = self.cov
             self.initial_pose_pub.publish(self.pose_guess)
             self.published = True
         else:
             return
+
+    def altitude_callback(self, msg):
+        self.altitude_received = True
+        self.pose_guess.pose.pose.position.z = msg.pose.pose.position.z
+        self.cov[14] = msg.pose.covariance[14]
 
 
 def main(args=None):

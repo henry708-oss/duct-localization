@@ -83,3 +83,10 @@ ekf_global:
     pose0_relative: false
     pose0_queue_size: 5
     pose0_rejection_threshold: 2.0
+
+    pose1: /X3/altitude
+    pose1_config: [false, false, true,
+                    false, false, false,
+                    false, false, false,
+                    false, false, false,
+                    false, false, false]
