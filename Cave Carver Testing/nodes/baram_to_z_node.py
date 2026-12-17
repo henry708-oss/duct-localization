@@ -6,7 +6,7 @@ from sensor_msgs.msg import FluidPressure
 class BaromZ(Node):
     def __init__(self):
         super().__init__('baromZ')
-        self.p0 = 98,350#average pascals of the twin cities, where our GPS is centered
+        self.p0 = 101325.0#average pascals of the twin cities, where our GPS is centered
 
         self.pose = PoseWithCovarianceStamped()
 

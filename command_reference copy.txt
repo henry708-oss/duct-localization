@@ -14,7 +14,8 @@ ros2 run ros_gz_bridge parameter_bridge \
   /X3/imu@sensor_msgs/msg/Imu[gz.msgs.IMU \
   /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock \
   /X3/navsat@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat \
-  /X3/floor_distance/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked
+  /X3/floor_distance/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked \
+  /X3/air_pressure@sensor_msgs/msg/FluidPressure[gz.msgs.FluidPressure
 
 --ENABLE--
 
