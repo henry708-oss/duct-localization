@@ -17,15 +17,19 @@ class DriveNode(Node):
         super().__init__('Pilot')
 
         #Internals
-        # self.timer = self.create_timer(0.5, self.timer_callback) #.5sec timer
+        self.choke = None
         self.msg = Twist()
         self.safe = True
+        
         
         #Publishers
         self.pub = self.create_publisher(
             Twist, 
             "/X3/cmd_vel", 
-            10) 
+            10
+        ) 
+
+        #self.dummyPub = self.create_publisher(Bool, '/dummy_chat', 10)
         
         # TODO Subscriptions
         self.drive = self.create_subscription(
@@ -44,16 +48,17 @@ class DriveNode(Node):
 
     def drive_callback(self, heading):
         # Heading comes as a string of form
-        # "x,y,z"
+        # "x,y,z,flight_time"
         # were one is +/-1 and rest zero
         # clear all velocities
+        
         if self.safe:
-            print("check")
-            print(heading.data)
             self.msg.linear.x = 0.0
             self.msg.linear.y = 0.0
             self.msg.linear.z = 0.0
             bearing = heading.data.split(",")
+            self.get_logger().info(f"Received: {bearing}")
+            flight_time = float(bearing[3])
             if bearing != ['']: #brain hasn't issued any commands yet, do nothing
                 if float(bearing[0]) != 0.0:
                     self.msg.linear.x = float(bearing[0])
@@ -61,9 +66,21 @@ class DriveNode(Node):
                     self.msg.linear.y = float(bearing[1])
                 if float(bearing[2]) != 0.0:
                     self.msg.linear.z = float(bearing[2])
-
-            print(self.msg)
-            self.pub.publish(self.msg)
+                self.pub.publish(self.msg)
+                self.get_logger().info(f"Flying with {bearing[0]}, {bearing[1]}, {bearing[2]} for {flight_time}.")
+                self.choke = self.create_timer(flight_time,self.stop_motion)
+            
+    def stop_motion(self):
+        self.get_logger().info("Stopping")
+        self.choke.cancel()
+        self.choke = None
+        self.msg.linear.x = 0.0
+        self.msg.linear.y = 0.0
+        self.msg.linear.z = 0.0
+        self.pub.publish(self.msg)
+        #dummymsg = Bool()
+        #dummymsg.data = True
+        #self.dummyPub.publish(dummymsg)
     
     def safe_callback(self, is_safe):
         self.safe = is_safe.data

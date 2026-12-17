@@ -182,6 +182,7 @@ def make_world(model_name:str, drone_path:str, drone_pose:str):
 
   <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"></plugin>
 
+  <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"></plugin>
 
   <plugin
     filename="gz-sim-multicopter-motor-model-system"

@@ -127,19 +127,25 @@ class Brain(Node):
                 direction = -0.5
             else:
                 direction = 0.5
-            self.diff = str(direction)+",0.0,0.0"
+            flight_time = diffX * 2.0
+            self.diff = str(direction)+",0.0,0.0"+str(flight_time)
         elif diffY > 0:
             if curY > targetY:
                 direction = -0.5
             else:
                 direction = 0.5
-            self.diff = "0.0,"+str(direction)+",0.0"
+            self.diff = "0.0,"+str(direction)+",0.0"+str(flight_time)
+            flight_time = diffY * 2.0
         elif diffZ > 0:
             if curZ > targetZ:
                 direction = -0.5
             else:
                 direction = 0.5
-            self.diff = "0.0,0.0,"+str(direction) 
+            self.diff = "0.0,0.0,"+str(direction)+str(flight_time)
+            flight_time = diffZ * 2.0 
+        diff_msg = String()
+        diff_msg.data = self.diff
+        self.drive.publish(diff_msg)
 
     def floor_callback(self, msg):
         pts = point_cloud2.read_points_numpy(
@@ -172,9 +178,7 @@ class Brain(Node):
         pose_msg = String()
         pose_msg.data = self.cert_pose
         self.pose_vec.publish(pose_msg)
-        diff_msg = String()
-        diff_msg.data = self.diff
-        self.drive.publish(diff_msg)
+        
 
     def imu_callback(self, update):
         pass
