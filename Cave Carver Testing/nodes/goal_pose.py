@@ -12,6 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# goal pose node by Kellen Henry
+# waits for poses from the brain
+# that are only sent when the drone is sure its at a goal
+# this node constructs a path given the known intersection graph
+# and pops off goals to send to the brain one by one as the brain sends more poses
+
 import rclpy
 import graph as g
 import pickle

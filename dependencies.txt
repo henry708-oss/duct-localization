@@ -1,4 +1,5 @@
 rclpy
+scipy
 std_msgs
 numpy
 trimesh

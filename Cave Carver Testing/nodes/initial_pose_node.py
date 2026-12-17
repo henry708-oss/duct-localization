@@ -4,6 +4,13 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool, String
 from geometry_msgs.msg import PoseWithCovarianceStamped
 
+# takes gps and barometer readings to give an initial guess to the lidar localization system
+# also subscribes to refresh which gets an "x,y" string from the brain when the drone
+# believes it has finished traversing a vertical tunnel
+# after receiving this message it takes the last known x,y of the lidar and the last known barometer z
+# and sends these to the lidar localization system to reset its tracking
+# this was done as the lidar localization tracked well in every situation except vertical tunnels
+
 class InitialPoseNode(Node):
     def __init__(self):
         super().__init__('initial_pose_node')

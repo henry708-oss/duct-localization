@@ -130,7 +130,3 @@ def get_path(graph, distances, start, end):
             path.insert(0, start)
             break
     return path
-    
-
-        
-

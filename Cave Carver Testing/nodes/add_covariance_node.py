@@ -2,6 +2,11 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix
 
+# by Kellen Henry
+# theres a known bug with gazebo gps that causes covariance from noise added in the gps sdf
+# to not be reflected in the published gps odometry (its all 0s) this was messing up my ekfs
+# so i manually add the covariance values that should be there given our noise parameters
+
 class GpsCovarianceAdder(Node):
     def __init__(self):
         super().__init__('gps_covariance_adder')
