@@ -34,8 +34,8 @@ navsat_transform_node:
     zero_altitude: false
     broadcast_utm_transform: true
     publish_filtered_gps: true
-    use_odometry_yaw: true
-    wait_for_datum: false
+    use_odometry_yaw: false
+    wait_for_datum: true
     datum: [44.9778, -93.2650, 0.0]
 
 ekf_global:

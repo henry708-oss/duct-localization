@@ -90,6 +90,7 @@ class CmdVelOdom(Node):
         odom.pose.pose.position.x = float(self.pos[0])
         odom.pose.pose.position.y = float(self.pos[1])
         odom.pose.pose.position.z = float(self.pos[2])
+        print(self.pos[0], self.pos[1], self.pos[2])
         odom.pose.pose.orientation.x = float(quat[0])
         odom.pose.pose.orientation.y = float(quat[1])
         odom.pose.pose.orientation.z = float(quat[2])

@@ -2,3 +2,4 @@
 .venv
 __pycache__
 deliverables/Project_Assets
+deliverables/__pycache__/

@@ -38,7 +38,7 @@ ros2 run robot_localization ekf_node --ros-args --params-file /home/henry708/duc
 
 ros2 run robot_localization ekf_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml
 
-run robot_localization navsat_transform_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r gps/fix:=/X3/navsat_fixed -r imu:=/X3/imu
+ros2 run robot_localization navsat_transform_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r gps/fix:=/X3/navsat_fixed -r imu:=/X3/imu
 
 ros2 run lidar_localization_ros2 quickstart.py --map /home/henry708/duct-localization/deliverables/Project_Assets/kmap2.pcd --cloud-topic /X3/lidar/points
 

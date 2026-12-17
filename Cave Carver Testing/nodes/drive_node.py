@@ -30,8 +30,11 @@ class DriveNode(Node):
         ) 
 
         #self.dummyPub = self.create_publisher(Bool, '/dummy_chat', 10)
-        
-        # TODO Subscriptions
+        self.close = self.create_publisher(
+            Bool,
+            "/close",
+            10
+        )
         self.drive = self.create_subscription(
             String,
             "/drive",
@@ -73,12 +76,16 @@ class DriveNode(Node):
             
     def stop_motion(self):
         self.get_logger().info("Stopping")
-        self.choke.cancel()
-        self.choke = None
+        if self.choke is not None:
+            self.choke.cancel()
+            self.choke = None
         self.msg.linear.x = 0.0
         self.msg.linear.y = 0.0
         self.msg.linear.z = 0.0
         self.pub.publish(self.msg)
+        close = Bool()
+        close.data = True
+        self.close.publish(close)
         #dummymsg = Bool()
         #dummymsg.data = True
         #self.dummyPub.publish(dummymsg)

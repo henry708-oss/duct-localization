@@ -1,7 +1,7 @@
 import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, String
 from geometry_msgs.msg import PoseWithCovarianceStamped
 
 class InitialPoseNode(Node):
@@ -11,12 +11,15 @@ class InitialPoseNode(Node):
         self.gps_estimate_sub = self.create_subscription(Odometry, "/odometry/gps", self.pose_callback, 10)
         self.initial_pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/initialpose", 10)
         self.altitude_sub = self.create_subscription(PoseWithCovarianceStamped,'/X3/altitude', self.altitude_callback,10)
+        self.refresh_sub = self.create_subscription(String, '/refresh', self.refresh_callback, 10)
 
         self.frame_id = "map"
         self.pose_guess = PoseWithCovarianceStamped()
         self.pose_guess.header.frame_id = self.frame_id
         self.published = False
         self.altitude_received = False
+
+        self.refreshing = False
 
         self.cov = [0.0] * 36
         self.cov[0] = 25.0
@@ -25,23 +28,31 @@ class InitialPoseNode(Node):
         self.cov[28] = 9999.0
         self.cov[35] = 0.0685
 
-        
+    def refresh_callback(self, msg):
+        self.refreshing = True
+        new_guess = msg.data.split(",")
+        self.pose_guess.pose.pose.position.x = float(new_guess[0])
+        self.pose_guess.pose.pose.position.y = float(new_guess[1])
+        self.initial_pose_pub.publish(self.pose_guess)
+        self.refreshing = False
 
     def pose_callback(self, msg):
-        if self.altitude_received and not self.published:
+        if not self.refreshing:
             self.pose_guess.header.stamp = msg.header.stamp
-            self.pose_guess.pose.pose = msg.pose.pose
+            self.pose_guess.pose.pose.position.x = msg.pose.pose.position.x
+            self.pose_guess.pose.pose.position.y = msg.pose.pose.position.y
             print(self.pose_guess.pose.pose.position)
             if self.pose_guess.pose.pose.position.x <= 1.0:
                 self.pose_guess.pose.pose.position.x = 3.0
             if self.pose_guess.pose.pose.position.y <= 4.0:
                 self.pose_guess.pose.pose.position.y = 4.0
-            
             self.pose_guess.pose.covariance = self.cov
-            self.initial_pose_pub.publish(self.pose_guess)
-            self.published = True
-        else:
-            return
+
+            if self.altitude_received and not self.published:
+                self.initial_pose_pub.publish(self.pose_guess)
+                self.published = True
+            else:
+                return
 
     def altitude_callback(self, msg):
         self.altitude_received = True

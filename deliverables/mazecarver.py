@@ -432,7 +432,7 @@ def _CleanBore(matrix, poseQ:list, mode):
 # matrix: A 3d Numpy Array of at least size 30x30x30
 # mode: Int value to set mat to. Can be 1 or 0. Should by opposite value of mat.
 # Returns the carved matrix on success, None on error.
-def Carve(matrix, mode:int):
+def Carve(matrix, mode:int, clean):
     shape = np.shape(matrix) # shape[0]=x,[1] = y,[2] = z
     if shape[0] < 30 or shape[1] < 30 or shape[2] < 30:
         return None
@@ -511,6 +511,8 @@ def Carve(matrix, mode:int):
             case _:
                 _Walk(cur_pos, canTurn, shape)
         
+        if clean:
+            dirtyBore = []
         _Bore(matrix, cur_pos, shape, mode, dirtyBore)
 
         #----- Graph logic -----
@@ -555,8 +557,9 @@ def Carve(matrix, mode:int):
         if iters < 0: 
             running = False
     #cleanup on the tunnels
-    _CleanBore(matrix, poseQ, mode)
-    _ClearFloatingBlocks(matrix)
+    if not clean:
+        _CleanBore(matrix, poseQ, mode)
+        _ClearFloatingBlocks(matrix)
     return matrix, maze_graph, set_pos
 
 #----- MESH -----

@@ -342,7 +342,7 @@ def generate_launch_description():
 
 #----- MAIN -----
 #Error check on CL Args        
-if (len(sys.argv)<4):
+if (len(sys.argv)<3):
   print("Error: Bad Args")
   print("Usage: python3 project_go.py mapsize model_name")
   print("EG: python3 project_go.py 80 myModel")
@@ -357,6 +357,10 @@ flag = False
 if len(sys.argv) == 4:
     if sys.argv[3] == "-s":
         flag = True
+cleanFlag = True
+if len(sys.argv) == 5:
+    if sys.argv[4] == "-d":
+      cleanFlag = False
 curDir = str(pathlib.Path.cwd()) #get working Dir
 
 #create directories
@@ -376,7 +380,7 @@ mode = 1
 size = int(sys.argv[1])
 shape = (size,size,size)
 matrix = np.zeros(shape, dtype=bool)
-maze, graph, mesh_pos = mz.Carve(matrix, mode)
+maze, graph, mesh_pos = mz.Carve(matrix, mode, cleanFlag)
 matrix = 1 - matrix
 print("-- Done")
 
@@ -476,7 +480,7 @@ print("-- Done")
 #create launch
 print("Creating sim.launch.py", end= " ")
 with open("sim.launch.py", "w") as file:
-    file.write(make_launch(model_name, package_name))
+    file.write(make_launch(model_name))
 launch_file = curDir + "/sim.launch.py"
 shutil.move(launch_file, launchDir)
 print("-- Done")
