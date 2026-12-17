@@ -1,0 +1,43 @@
+export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:/path_to_models
+
+gz sim path/to/map
+
+source ~/lidarloc_ws/install/setup.bash
+ros2 run lidar_localization_ros2 quickstart.py --map /home/henry708/duct-localization/deliverables/Project_Assets/kmap2.pcd --cloud-topic /X3/lidar/points --initial-pose
+
+--BRIDGE--
+
+ros2 run ros_gz_bridge parameter_bridge \
+  /X3/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist \
+  /X3/enable@std_msgs/msg/Bool]gz.msgs.Boolean \
+  /X3/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked \
+  /X3/imu@sensor_msgs/msg/Imu[gz.msgs.IMU \
+  /clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock \
+  /X3/navsat@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat \
+  /X3/floor_distance/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked
+
+--ENABLE--
+
+ros2 topic pub --once /X3/enable std_msgs/msg/Bool "{data: true}"
+
+--ADJUST LIDAR POSE--
+
+ros2 run tf2_ros static_transform_publisher 0 0 0.08 0 0 0 base_link X3/lidar_link
+
+--TELEOP--
+
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/X3/cmd_vel
+
+
+ros2 run robot_localization navsat_transform_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r gps/fix:=/X3/navsat -r imu:=/X3/imu
+
+ros2 run robot_localization ekf_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r __node:=ekf_global
+
+ros2 run robot_localization ekf_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r __node:=ekf_global -r odometry/filtered:=odometry/global
+
+ros2 run robot_localization ekf_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml
+
+run robot_localization navsat_transform_node --ros-args --params-file /home/henry708/duct-localization/ekf.yaml -r gps/fix:=/X3/navsat_fixed -r imu:=/X3/imu
+
+ros2 run lidar_localization_ros2 quickstart.py --map /home/henry708/duct-localization/deliverables/Project_Assets/kmap2.pcd --cloud-topic /X3/lidar/points
+

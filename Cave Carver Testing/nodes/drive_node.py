@@ -47,6 +47,7 @@ class DriveNode(Node):
         )
 
     def drive_callback(self, heading):
+        print(heading.data)
         # Heading comes as a string of form
         # "x,y,z,flight_time"
         # were one is +/-1 and rest zero
@@ -68,7 +69,7 @@ class DriveNode(Node):
                     self.msg.linear.z = float(bearing[2])
                 self.pub.publish(self.msg)
                 self.get_logger().info(f"Flying with {bearing[0]}, {bearing[1]}, {bearing[2]} for {flight_time}.")
-                self.choke = self.create_timer(flight_time,self.stop_motion)
+                self.choke = self.create_timer(flight_time, self.stop_motion)
             
     def stop_motion(self):
         self.get_logger().info("Stopping")

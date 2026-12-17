@@ -19,8 +19,8 @@ from rclpy.node import Node
 
 from std_msgs.msg import String
 
-def get_valid(drone_pos, start_pos):
-    cx = round((drone_pos[0] - start_pos[0]) / 3)
+# def get_valid(drone_pos, start_pos):
+#     cx = round((drone_pos[0] - start_pos[0]) / 3)
 
 
 class GoalPoseNode(Node):
@@ -50,7 +50,6 @@ class GoalPoseNode(Node):
         match data[0]:
             case "True":
                 believed = [int(data[1]), int(data[2]), int(data[3])]
-                print("the drone thinks it is at:", data[1] + data[2] + data[3])
                 if self.path == None:
                     self.path = g.get_path(self.graph, self.distances, self.graph.start, self.graph.dict[data[1] + "," + data[2] + "," + data[3]])
                     self.next = (self.path.pop()).pos[:3]
