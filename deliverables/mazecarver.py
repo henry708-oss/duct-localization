@@ -377,7 +377,7 @@ def _Bore(matrix, current_pos:list, shape: tuple, mode:int, dirty: list):
                 matrix[current_pos[0]+1,current_pos[1]+1,current_pos[2]+1] = mode
 
 # Function _ClearFloatingBlocks, Adapted from a gemini AI 
-# summary of "Effeciently toggle to true all cells in 
+# summary of "Is there a better way to toggle to true all cells in 
 # subregion where each orthoganal neighbor is true numpy"
 # Used to avoid an N**3 loop over entire matrix
 # deletes any "Floaters" left over from dirtyBore

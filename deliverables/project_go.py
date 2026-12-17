@@ -415,38 +415,6 @@ shutil.move(sdf_file, modelDir)
 shutil.copytree(drone_path,simModDir+"/X3", dirs_exist_ok=True)
 print("-- Done")
 
-#print("Doing distance work")
-# pose_init = False
-# while not pose_init:
-#   flight_distance = random.randint(150,250)
-#   #All legal points from starting box of "-10,-10,1" lie at x+y+abs(z-1)= DIST-20 are solutions, where x,y,z must be positive and z>1. Upper bounds of MAPSIZE
-#   #Generate all possile points
-#   #Adapted to general form from a Gemini walkthrough of "Find all points in 1st octanct at taxicab distance 150 from point -10,-10,1"
-#   points_at_dist  = [
-#       (x, y, z)
-#       for x in range(1, size)
-#       for y in range(1, size)
-#       if 2 <= (z:=flight_distance - x - y) <= size-1
-#   ]
-
-#   legal_points = []
-#   for point in points_at_dist:
-#       if matrix[point[0],point[1],point[2]] == 1:
-#           legal_points.append(point)
-
-#   num_points = len(legal_points)
-#   if num_points > 0:
-#       pose_init = True
-# print(f"Choosing from {num_points} valid starting locations")
-
-# starting_point = legal_points[random.randint(0,num_points)]
-# min_point = []
-# min_score = math.inf
-# for node in graph.dict.values():
-#     score = math.dist(starting_point, node.pos[:3])
-#     if score < min_score:
-#         min_score = score
-#         min_point = copy.deepcopy(node.pos)
 
 #this will be ground truth of the drone's initial pose
 randomkey = random.choice(list(graph.dict.keys()))
@@ -476,7 +444,7 @@ print("-- Done")
 #create launch
 print("Creating sim.launch.py", end= " ")
 with open("sim.launch.py", "w") as file:
-    file.write(make_launch(model_name, package_name))
+    file.write(make_launch(model_name))
 launch_file = curDir + "/sim.launch.py"
 shutil.move(launch_file, launchDir)
 print("-- Done")

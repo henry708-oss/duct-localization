@@ -7,7 +7,7 @@ from launch_ros.actions import Node
 
 #following incorporates elements discovered from AI summary of "How launch Gazebo from ros2 with custom models"
 def generate_launch_description():
-    pkg_name = 'EDIT-ME-PACKAGENAME'
+    pkg_name = 'vent_escape'
     pkg_share = get_package_share_directory(pkg_name)
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
@@ -36,6 +36,7 @@ def generate_launch_description():
                    '/X3/enable@std_msgs/msg/Bool]gz.msgs.Boolean',
                    '/X3/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
                    '/X3/navsat@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat',
+                   #THE BAROMOTER ONE
                    ],
         output='screen'
     )
@@ -96,6 +97,7 @@ def generate_launch_description():
         name = "EDIT-ME: NAME",
         parameters=[{'use_sim_time': True}]
     )
+
     # obstacle_avoidance = Node(
     #     package=pkg_name,
     #     executable='EDIT-ME: Node.py name',
