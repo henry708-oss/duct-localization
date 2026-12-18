@@ -7,6 +7,9 @@ from nav_msgs.msg import Odometry
 from tf2_ros import TransformBroadcaster
 import math
 
+# Standard dead reckoning node for 6 degrees of freedom
+# by kellen henry
+
 class CmdVelOdom(Node):
     def __init__(self):
         super().__init__('cmdvel_odom')
