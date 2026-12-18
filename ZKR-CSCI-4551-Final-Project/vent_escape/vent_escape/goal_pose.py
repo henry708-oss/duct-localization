@@ -43,7 +43,7 @@ class GoalPoseNode(Node):
         self.subscription  # prevent unused variable warning
         self.publisher_ = self.create_publisher(String, '/goal_pose', 10)
 
-        with open(f"{pkl_path}.pkl", "rb") as file:
+        with open(f"{pkl_path}", "rb") as file:
             self.graph = pickle.load(file)
         
         self.distances = g.pathfind(self.graph, self.graph.start)

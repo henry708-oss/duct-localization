@@ -395,7 +395,8 @@ def generate_launch_description():
         executable='navsat_transform_node',
         name = "navsat_transform_node",
         output='screen',
-        parameters=[{{'use_sim_time': True}}, config_file]
+        parameters=[{{'use_sim_time': True}}, config_file],
+        remappings=[('/imu', '/X3/imu'), ("/gps/fix", "/X3/navsat_fixed")]
     )
     drive = Node(
         package=pkg_name,

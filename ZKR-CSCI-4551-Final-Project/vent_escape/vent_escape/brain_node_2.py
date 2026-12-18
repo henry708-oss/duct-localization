@@ -223,10 +223,11 @@ class Brain(Node):
             self.drive.publish(diff_msg)
         else:
             self.driving = False
-            if self.diff[2] != 0.0:
-                new_guess = String()
-                new_guess.data = f"{self.lidar_loc_pose[0]},{self.lidar_loc_pose[1]}"
-                self.update_lidar.publish(new_guess)
+            
+            new_guess = String()
+            new_guess.data = f"{self.lidar_loc_pose[0]},{self.lidar_loc_pose[1]}"
+            self.update_lidar.publish(new_guess)
+
 
             pose_msg = String()
             pose_msg.data = f"True,{self.lidar_loc_pose[0]},{self.lidar_loc_pose[1]},{self.lidar_loc_pose[2]}" 

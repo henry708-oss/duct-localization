@@ -48,14 +48,14 @@
     </model>
 
     <include>
-        <uri>model://map2</uri>
-        <name>map2</name>
+        <uri>model://map</uri>
+        <name>map</name>
         <pose>0 0 0 0 0 0</pose>
     </include>
 
     <include>
       <uri>model:///home/henry708/duct-localization/ZKR-CSCI-4551-Final-Project/supplemental_files/X3</uri>
-      <pose>19 4 35 0 0 0</pose>
+      <pose>4 25 44 0 0 0</pose>
       <plugin
     filename="gz-sim-multicopter-control-system"
     name="gz::sim::systems::MulticopterVelocityControl">

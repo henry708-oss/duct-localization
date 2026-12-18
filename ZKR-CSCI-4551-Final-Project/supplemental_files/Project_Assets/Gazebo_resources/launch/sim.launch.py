@@ -12,9 +12,9 @@ def generate_launch_description():
     pkg_share = get_package_share_directory(pkg_name)
     ros_gz_sim_share = get_package_share_directory('ros_gz_sim')
 
-    world_path = os.path.join(pkg_share, 'worlds', 'map2_world.sdf')
-    pkl_path = os.path.join(pkg_share, "map", "map2.pkl")
-    pcd_path = os.path.join(pkg_share, "map", "map2.pcd")
+    world_path = os.path.join(pkg_share, 'worlds', 'map_world.sdf')
+    pkl_path = os.path.join(pkg_share, "map", "map.pkl")
+    pcd_path = os.path.join(pkg_share, "map", "map.pcd")
     models_path = os.path.join(pkg_share, 'models')
     config_file = os.path.join(pkg_share,
         "config",
@@ -90,7 +90,8 @@ def generate_launch_description():
         executable='navsat_transform_node',
         name = "navsat_transform_node",
         output='screen',
-        parameters=[{'use_sim_time': True}, config_file]
+        parameters=[{'use_sim_time': True}, config_file],
+        remappings=[('/imu', '/X3/imu'), ("/gps/fix", "/X3/navsat_fixed")]
     )
     drive = Node(
         package=pkg_name,
@@ -142,6 +143,5 @@ def generate_launch_description():
         drive,
         brain,
         goal_pose,
-        lidar_loc,
         init_p,
     ])
