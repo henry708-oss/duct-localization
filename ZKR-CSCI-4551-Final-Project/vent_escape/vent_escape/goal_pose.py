@@ -31,8 +31,10 @@ from std_msgs.msg import String
 
 class GoalPoseNode(Node):
 
-    def __init__(self, model_name):
+    def __init__(self):
         super().__init__('goal_pose')
+        self.declare_parameter("pkl_path", "map.pkl")
+        pkl_path = self.get_parameter("pkl_path").get_parameter_value().string_value
         self.subscription = self.create_subscription(
             String,
             '/believed_pose',
@@ -41,7 +43,7 @@ class GoalPoseNode(Node):
         self.subscription  # prevent unused variable warning
         self.publisher_ = self.create_publisher(String, '/goal_pose', 10)
 
-        with open(f"{model_name}.pkl", "rb") as file:
+        with open(f"{pkl_path}.pkl", "rb") as file:
             self.graph = pickle.load(file)
         
         self.distances = g.pathfind(self.graph, self.graph.start)
@@ -78,7 +80,7 @@ class GoalPoseNode(Node):
 def main(args=None):
     rclpy.init(args=args)
 
-    goal_pose = GoalPoseNode("kmap2")
+    goal_pose = GoalPoseNode()
 
     rclpy.spin(goal_pose)
 

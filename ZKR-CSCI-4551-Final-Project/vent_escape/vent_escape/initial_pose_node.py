@@ -55,7 +55,7 @@ class InitialPoseNode(Node):
                 self.pose_guess.pose.pose.position.y = 4.0
             self.pose_guess.pose.covariance = self.cov
 
-            if self.altitude_received and not self.published:
+            if self.altitude_received and not self.published and self.initial_pose_pub.get_subscription_count() > 0:
                 self.initial_pose_pub.publish(self.pose_guess)
                 self.published = True
             else:

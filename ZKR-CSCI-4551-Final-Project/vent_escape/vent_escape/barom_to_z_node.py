@@ -3,10 +3,15 @@ from rclpy.node import Node
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from sensor_msgs.msg import FluidPressure
 
+# this one is by Kellen & Zach
+# simple conversion from air pressure out of gazebo to a z value/altitude above z = 0
+# this is calibrated with the assumption that pressure at sea level = 101325 and temperature is 15 deg c
+# which i found through solving given the actual z value and pressure reading 
+
 class BaromZ(Node):
     def __init__(self):
         super().__init__('baromZ')
-        self.p0 = 101325.0#average pascals of the twin cities, where our GPS is centered
+        self.p0 = 101325.0
 
         self.pose = PoseWithCovarianceStamped()
 

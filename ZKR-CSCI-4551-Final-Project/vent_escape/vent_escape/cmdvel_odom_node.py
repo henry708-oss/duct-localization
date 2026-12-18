@@ -12,7 +12,7 @@ import math
 
 class CmdVelOdom(Node):
     def __init__(self):
-        super().__init__('cmdvel_odom')
+        super().__init__('cmd_vel_odom')
         self.cmd_vel_sub = self.create_subscription(Twist, '/X3/cmd_vel', self.cmd_vel_callback, 10)
         self.odom_pub = self.create_publisher(Odometry, '/X3/odom', 10)
         self.tf_broadcaster = TransformBroadcaster(self)
